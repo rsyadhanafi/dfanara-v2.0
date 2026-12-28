@@ -3,601 +3,187 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>D'Fanara Coffee Shop &amp; Resto — Web Reservasi v2.0</title>
+  <meta name="theme-color" content="#7A0A0A" />
+  <title>D'Fanara Coffee Shop &amp; Resto</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-mark">
-        <img
-          src="images/dfanara-logo cream.svg"
-          alt="Logo D'Fanara Coffee Shop & Resto"
-          class="brand-logo"
-          width="112"
-          height="44"
-          fetchpriority="high"
-        />
-        <div class="brand-text">
-          <div class="brand-title">D'Fanara Coffee Shop &amp; Resto</div>
-          <div class="brand-sub">Bukit Gado-gado, Padang Selatan</div>
-        </div>
-      </div>
-      <div class="topbar-actions">
-        <a id="waTopBtn" href="https://wa.me/62811661597" target="_blank" rel="noopener noreferrer" class="btn btn-on-dark-solid">
-          Hubungi Admin WA
-        </a>
-      </div>
+<body class="customer-page">
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <img src="images/dfanara-logo red.svg" alt="D'Fanara" />
+      <button type="button" class="icon-btn" id="closeDrawer" aria-label="Tutup menu">&times;</button>
     </div>
+    <nav class="drawer-nav" aria-label="Navigasi utama">
+      <a href="#welcome"><span>01</span> Welcome</a>
+      <a href="#space"><span>02</span> The Space</a>
+      <a href="#menu"><span>03</span> Menu &amp; Paket</a>
+      <a href="#location"><span>04</span> Lokasi</a>
+    </nav>
+    <a class="drawer-reserve" href="#" data-open-reservation>Reservasi Meja</a>
+  </aside>
+  <div class="drawer-scrim" id="drawerScrim"></div>
+
+  <header class="editorial-header">
+    <button type="button" class="menu-trigger" id="openDrawer" aria-label="Buka menu" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+    <a class="header-logo" href="#welcome" aria-label="Kembali ke awal">
+      <img src="images/dfanara-logo cream.svg" alt="D'Fanara Coffee Shop & Resto" />
+    </a>
+    <button type="button" class="header-reserve" data-open-reservation>Reservasi Meja</button>
   </header>
 
-  <main class="container">
-    <!-- Hero & Menu Utama Cepat (SRS FR001, FR002) -->
-    <section class="hero" aria-labelledby="heroHeading">
-      <h1 id="heroHeading">Reservasi meja lebih cepat tanpa antre balas chat</h1>
-      <p class="hero-lead">
-        Pilih area favorit Anda mulai dari Level 1 hingga Level 5 atau Meeting Room, telusuri menu dan paket beserta catatan alergen, lalu dapatkan kode booking digital langsung dari layar ponsel.
-      </p>
-      <div class="quick-actions">
-        <a href="#reservasi" class="btn btn-primary">Reservasi Meja</a>
-        <a href="#menu" class="btn btn-secondary">Lihat Menu dan Paket</a>
-        <a id="waHeroBtn" href="https://wa.me/62811661597" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Hubungi Admin WhatsApp</a>
+  <nav class="side-dots" aria-label="Navigasi section">
+    <a class="active" href="#welcome" aria-label="Welcome"><span></span></a>
+    <a href="#space" aria-label="The Space"><span></span></a>
+    <a href="#menu" aria-label="Menu"><span></span></a>
+    <a href="#location" aria-label="Lokasi"><span></span></a>
+  </nav>
+
+  <main>
+    <section class="hero-editorial" id="welcome" aria-labelledby="heroHeading">
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-art-sun"></div>
+        <div class="hero-art-table table-left"></div>
+        <div class="hero-art-table table-right"></div>
+        <div class="hero-art-canopy"></div>
       </div>
-      <div class="meta-strip">
-        <div class="meta-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z" />
-            <circle cx="12" cy="10" r="3" />
-          </svg>
-          <span id="alamatText">Jl. Siti Nurbaya, Kel. Bukit Gado-gado, Kec. Padang Selatan, Kota Padang</span>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <p class="eyebrow">Coffee Shop &amp; Resto &middot; Padang</p>
+        <h1 id="heroHeading">The Art Of<br />Gathering</h1>
+        <p class="hero-address" id="alamatText">Jl. Siti Nurbaya, Bukit Gado-gado, Padang Selatan</p>
+        <div class="hero-actions">
+          <button type="button" class="hero-primary" data-open-reservation>Reservasi Meja</button>
+          <a class="hero-secondary" href="#menu">Lihat Menu</a>
+          <a id="waHeroBtn" class="hero-secondary" href="https://wa.me/62811661597?text=Halo%20Admin%20D'Fanara%2C%20saya%20ingin%20bertanya%20seputar%20reservasi." target="_blank" rel="noopener noreferrer">WhatsApp Admin</a>
         </div>
-        <div class="meta-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <polyline points="12 6 12 12 16 14" />
-          </svg>
-          <span id="jamText">Senin–Jumat: 11:00 - 22:00 WIB | Sabtu–Minggu: 11:00 - 23:00 WIB</span>
+      </div>
+      <div class="hero-info">
+        <div>
+          <span>Hours</span>
+          <strong id="jamText">11:00 - 23:00 WIB</strong>
         </div>
-        <a id="mapsLink" class="meta-item meta-link" href="https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang" target="_blank" rel="noopener noreferrer">
-          Buka Peta Lokasi
+        <a id="mapsLink" href="https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang" target="_blank" rel="noopener noreferrer">
+          View location
+          <span aria-hidden="true">&nearr;</span>
         </a>
       </div>
     </section>
 
-    <!-- Formulir Reservasi & Ketersediaan Meja (SRS FR004–FR007) -->
-    <section id="reservasi" class="section" aria-labelledby="reservasiHeading">
-      <div class="section-header">
-        <h2 id="reservasiHeading">Formulir Reservasi Meja</h2>
-        <p>Pilih meja tersedia dari sistem atau biarkan kami alokasikan otomatis.</p>
+    <section class="space-section" id="space" aria-labelledby="spaceHeading">
+      <div class="section-heading">
+        <p class="eyebrow dark">01 &middot; The space</p>
+        <h2 id="spaceHeading">Find your corner.</h2>
       </div>
-
-      <div id="formAlert" class="alert" role="alert"></div>
-
-      <form id="reservationForm" novalidate>
-        <input id="nomor_meja" name="nomor_meja" type="hidden" value="" />
-
-        <div class="form-grid">
-          <div class="field">
-            <label for="nama">Nama Lengkap</label>
-            <input id="nama" name="nama" type="text" placeholder="Nama lengkap pemesan" autocomplete="name" required />
-          </div>
-          <div class="field">
-            <label for="no_whatsapp">Nomor WhatsApp</label>
-            <input id="no_whatsapp" name="no_whatsapp" type="tel" placeholder="08xx-xxxx-xxxx" autocomplete="tel" required />
-          </div>
-          <div class="field">
-            <label for="tanggal_kunjungan">Tanggal Kunjungan</label>
-            <input id="tanggal_kunjungan" name="tanggal_kunjungan" type="date" required />
-          </div>
-          <div class="field">
-            <label for="jumlah_tamu">Jumlah Tamu</label>
-            <input id="jumlah_tamu" name="jumlah_tamu" type="number" min="1" max="30" value="2" required />
-          </div>
-
-          <div class="field form-full">
-            <span class="field-label">Jam Kedatangan (WIB)</span>
-            <input id="jam_kehadiran" name="jam_kehadiran" type="hidden" value="19:00" required />
-            <div id="timeSlots" class="time-slots" role="group" aria-label="Pilihan jam kedatangan"></div>
-            <small id="jamHint" class="field-hint"></small>
-          </div>
-
-          <div class="field">
-            <label for="level_area">Pilihan Area / Lantai</label>
-            <select id="level_area" name="level_area">
-              <option value="Semua Area">Semua Area (Alokasi Otomatis)</option>
-              <option value="Level 1">Level 1</option>
-              <option value="Level 2">Level 2</option>
-              <option value="Level 3">Level 3</option>
-              <option value="Level 4">Level 4</option>
-              <option value="Level 5">Level 5</option>
-              <option value="Meeting Room">Meeting Room</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="paket_pilihan">Paket / Menu Awal (Opsional)</label>
-            <select id="paket_pilihan" name="paket_pilihan">
-              <option value="-">Pesan di tempat</option>
-            </select>
-          </div>
-
-          <div class="field form-full">
-            <div class="table-picker-header">
-              <span class="field-label" style="margin-bottom:0;">Pilih Meja Tersedia (Opsional)</span>
-              <button type="button" id="clearTableBtn" class="btn-link-clear is-hidden">Batal pilih (Gunakan alokasi otomatis)</button>
-            </div>
-            <div id="tablePickerGrid" class="picker-grid">
-              <div class="empty-state" style="grid-column: 1 / -1;">Memuat ketersediaan meja...</div>
-            </div>
-            <small id="tablePickerHint" class="field-hint">Jika tidak memilih nomor meja, sistem akan mengalokasikan meja kosong sesuai kapasitas tamu.</small>
-          </div>
-
-          <div class="field form-full">
-            <label for="catatan">Catatan Khusus / Alergi Makanan (Opsional)</label>
-            <textarea id="catatan" name="catatan" rows="2" placeholder="Misal: kursi dekat pemandangan, alergi kacang atau seafood"></textarea>
-          </div>
-
-          <div class="form-full">
-            <button id="submitBtn" type="submit" class="btn btn-primary btn-full">Konfirmasi &amp; Buat Kode Booking</button>
-          </div>
-        </div>
-      </form>
-
-      <div id="ticketContainer" class="is-hidden"></div>
+      <div class="space-carousel">
+        <button type="button" class="carousel-arrow" id="spacePrev" aria-label="Area sebelumnya">&larr;</button>
+        <div class="space-track" id="spaceTrack"></div>
+        <button type="button" class="carousel-arrow" id="spaceNext" aria-label="Area berikutnya">&rarr;</button>
+      </div>
     </section>
 
-    <!-- Katalog Menu dan Paket (SRS FR003) -->
-    <section id="menu" class="section" aria-labelledby="menuHeading">
-      <div class="section-header">
-        <h2 id="menuHeading">Katalog Menu dan Paket</h2>
-        <p>Filter berdasarkan kategori atau cari menu favorit Anda.</p>
+    <section class="menu-section" id="menu" aria-labelledby="menuHeading">
+      <div class="section-heading menu-heading">
+        <div>
+          <p class="eyebrow dark">02 &middot; Menu &amp; packages</p>
+          <h2 id="menuHeading">Made to be shared.</h2>
+        </div>
+        <label class="menu-search">
+          <span class="sr-only">Cari menu</span>
+          <input id="menuSearch" type="search" placeholder="Search the menu" />
+        </label>
       </div>
-
-      <div class="menu-toolbar">
-        <label for="menuSearch" class="sr-only">Cari menu</label>
-        <input id="menuSearch" type="search" class="search-input" placeholder="Cari nama menu atau paket..." />
-        <div id="menuCategoryTabs" class="filter-tabs" role="tablist" aria-label="Filter kategori menu"></div>
+      <div class="category-tabs" id="menuCategoryTabs" role="tablist" aria-label="Kategori menu"></div>
+      <div class="menu-grid" id="menuList">
+        <div class="loading-state">Memuat katalog menu...</div>
       </div>
+    </section>
 
-      <div id="menuList" class="menu-list">
-        <div class="empty-state">Memuat katalog menu...</div>
+    <section class="location-section" id="location" aria-labelledby="locationHeading">
+      <div>
+        <p class="eyebrow light">03 &middot; Visit us</p>
+        <h2 id="locationHeading">Meet us in<br />Bukit Gado-gado.</h2>
+      </div>
+      <div class="location-details">
+        <p id="footerAddress">Jl. Siti Nurbaya, Kel. Bukit Gado-gado, Kec. Padang Selatan, Kota Padang</p>
+        <a id="footerMapsLink" href="https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang" target="_blank" rel="noopener noreferrer">Open in Google Maps &nearr;</a>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div>D'Fanara Reservation System v2.0 — Web Reservasi &amp; WhatsApp Handoff</div>
-    <div class="footer-links">
-      <span>Instagram: <a href="https://instagram.com/defanaracafenresto" target="_blank" rel="noopener noreferrer">@defanaracafenresto</a></span>
-      <a href="admin.html">Dashboard Admin</a>
+  <footer class="site-footer">
+    <span>D'Fanara Coffee Shop &amp; Resto</span>
+    <div>
+      <a id="waFooterBtn" href="https://wa.me/62811661597" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a href="admin.html">Admin</a>
     </div>
   </footer>
 
-  <script defer>
-    let appConfig = {
-      wa_number: "62811661597",
-      maps_url: "https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang"
-    };
-    let allMenuItems = [];
-    let activeCategory = "Semua";
-    let availabilityRequestSeq = 0;
+  <div class="reservation-modal" id="reservationModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reservationTitle">
+    <div class="modal-backdrop" data-close-reservation></div>
+    <div class="modal-panel">
+      <button type="button" class="modal-close" data-close-reservation aria-label="Tutup reservasi">&times;</button>
+      <div id="reservationFlow">
+        <div class="modal-progress">
+          <span id="progressLabel">1 / 4</span>
+          <div><i id="progressBar"></i></div>
+        </div>
+        <h2 id="reservationTitle">Pilih area Anda</h2>
+        <p class="modal-lead" id="reservationLead">Di lantai mana Anda ingin menikmati D'Fanara?</p>
 
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+        <div class="wizard-step active" data-step="1">
+          <div class="area-options" id="areaOptions"></div>
+        </div>
 
-    function formatRupiah(angka) {
-      return new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        maximumFractionDigits: 0
-      }).format(Number(angka) || 0);
-    }
+        <div class="wizard-step" data-step="2">
+          <div class="party-grid" id="partyGrid"></div>
+        </div>
 
-    function setTodayDate() {
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, "0");
-      const dd = String(today.getDate()).padStart(2, "0");
-      const dateInput = document.getElementById("tanggal_kunjungan");
-      dateInput.value = `${yyyy}-${mm}-${dd}`;
-      dateInput.min = `${yyyy}-${mm}-${dd}`;
-    }
-
-    function showAlert(message, type) {
-      const el = document.getElementById("formAlert");
-      el.textContent = message;
-      el.className = `alert show ${type === "error" ? "alert-error" : "alert-success"}`;
-    }
-
-    function clearAlert() {
-      const el = document.getElementById("formAlert");
-      el.className = "alert";
-      el.textContent = "";
-    }
-
-    async function loadConfig() {
-      try {
-        const res = await fetch("/api/config");
-        const json = await res.json();
-        if (json.ok) {
-          appConfig = json;
-          document.getElementById("alamatText").textContent = json.alamat;
-          document.getElementById("jamText").textContent = json.jam_operasional;
-          document.getElementById("mapsLink").href = json.maps_url;
-          const waMsg = encodeURIComponent("Halo Admin D'Fanara, saya ingin bertanya seputar reservasi meja.");
-          document.getElementById("waTopBtn").href = `https://wa.me/${json.wa_number}?text=${waMsg}`;
-          document.getElementById("waHeroBtn").href = `https://wa.me/${json.wa_number}?text=${waMsg}`;
-        }
-      } catch (e) {
-        console.warn("Gagal memuat konfigurasi:", e);
-      }
-    }
-
-    function clearSelectedTable() {
-      document.getElementById("nomor_meja").value = "";
-      document.getElementById("clearTableBtn").classList.add("is-hidden");
-      document.querySelectorAll(".picker-tile.selected").forEach((el) => el.classList.remove("selected"));
-      document.getElementById("tablePickerHint").textContent =
-        "Jika tidak memilih nomor meja, sistem akan mengalokasikan meja kosong sesuai kapasitas tamu.";
-    }
-
-    async function loadTableAvailability() {
-      const grid = document.getElementById("tablePickerGrid");
-      const tanggal = document.getElementById("tanggal_kunjungan").value;
-      const jam = document.getElementById("jam_kehadiran").value;
-      const levelArea = document.getElementById("level_area").value;
-      const guests = Math.max(1, Number(document.getElementById("jumlah_tamu").value) || 1);
-      const selectedNo = document.getElementById("nomor_meja").value;
-
-      if (!tanggal || !jam) {
-        grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Pilih tanggal dan jam kunjungan untuk melihat ketersediaan meja.</div>';
-        return;
-      }
-
-      const seq = ++availabilityRequestSeq;
-      try {
-        const params = new URLSearchParams({ tanggal, jam, level_area: levelArea });
-        const res = await fetch(`/api/tables/availability?${params.toString()}`);
-        const json = await res.json();
-        if (seq !== availabilityRequestSeq) return;
-
-        if (!res.ok || !json.ok || !json.data.length) {
-          grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Data meja belum tersedia untuk filter area ini.</div>';
-          return;
-        }
-
-        const stillValid = json.data.some(
-          (t) => t.nomor_meja === selectedNo && t.tersedia === 1 && t.kapasitas_maksimal >= guests
-        );
-        if (selectedNo && !stillValid) {
-          clearSelectedTable();
-        }
-
-        grid.innerHTML = json.data
-          .map((t) => {
-            const fits = t.kapasitas_maksimal >= guests;
-            const available = t.tersedia === 1 && fits;
-            const isSelected = available && t.nomor_meja === document.getElementById("nomor_meja").value;
-            let statusText = "Tersedia";
-            if (t.status_kondisi === "Perbaikan") {
-              statusText = "Perbaikan";
-            } else if (t.tersedia !== 1) {
-              statusText = "Terisi / Dipesan";
-            } else if (!fits) {
-              statusText = `Maks ${t.kapasitas_maksimal} org`;
-            }
-
-            return `
-              <button
-                type="button"
-                class="picker-tile ${isSelected ? "selected" : ""}"
-                data-nomor="${escapeHtml(t.nomor_meja)}"
-                data-area="${escapeHtml(t.level_area)}"
-                data-kap="${t.kapasitas_maksimal}"
-                ${available ? "" : "disabled"}
-              >
-                <span class="picker-name">${escapeHtml(t.nomor_meja)}</span>
-                <span class="picker-meta">${escapeHtml(t.level_area)} • ${t.kapasitas_maksimal} org</span>
-                <span class="picker-meta">${escapeHtml(statusText)}</span>
-              </button>
-            `;
-          })
-          .join("");
-
-        grid.querySelectorAll(".picker-tile:not(:disabled)").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const nomor = btn.dataset.nomor;
-            const current = document.getElementById("nomor_meja").value;
-            if (current === nomor) {
-              clearSelectedTable();
-              return;
-            }
-            grid.querySelectorAll(".picker-tile").forEach((b) => b.classList.remove("selected"));
-            btn.classList.add("selected");
-            document.getElementById("nomor_meja").value = nomor;
-            document.getElementById("clearTableBtn").classList.remove("is-hidden");
-            document.getElementById("tablePickerHint").textContent =
-              `Meja dipilih: ${nomor} (${btn.dataset.area}, kapasitas ${btn.dataset.kap} orang).`;
-          });
-        });
-      } catch (e) {
-        if (seq !== availabilityRequestSeq) return;
-        grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Gagal memuat ketersediaan meja. Coba muat ulang halaman.</div>';
-      }
-    }
-
-    function renderMenuCategories() {
-      const tabsEl = document.getElementById("menuCategoryTabs");
-      const categories = ["Semua", ...new Set(allMenuItems.map((i) => i.kategori))];
-      tabsEl.innerHTML = categories
-        .map(
-          (cat) => `
-            <button
-              type="button"
-              role="tab"
-              aria-selected="${cat === activeCategory}"
-              class="filter-tab ${cat === activeCategory ? "active" : ""}"
-              data-cat="${escapeHtml(cat)}"
-            >${escapeHtml(cat)}</button>
-          `
-        )
-        .join("");
-
-      tabsEl.querySelectorAll(".filter-tab").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          activeCategory = btn.dataset.cat;
-          renderMenuCategories();
-          renderMenuList();
-        });
-      });
-    }
-
-    function renderMenuList() {
-      const menuList = document.getElementById("menuList");
-      const keyword = document.getElementById("menuSearch").value.trim().toLowerCase();
-
-      const filtered = allMenuItems.filter((item) => {
-        const matchCat = activeCategory === "Semua" || item.kategori === activeCategory;
-        const matchSearch =
-          !keyword ||
-          item.nama.toLowerCase().includes(keyword) ||
-          (item.deskripsi || "").toLowerCase().includes(keyword) ||
-          (item.kategori || "").toLowerCase().includes(keyword);
-        return matchCat && matchSearch;
-      });
-
-      if (!filtered.length) {
-        menuList.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Tidak ada menu yang cocok dengan filter atau pencarian ini.</div>';
-        return;
-      }
-
-      menuList.innerHTML = filtered
-        .map((item) => {
-          const alergenText = item.alergen?.length ? item.alergen.join(", ") : "Tanyakan ke admin untuk konfirmasi alergen";
-          const satuan = item.satuan ? ` / ${escapeHtml(item.satuan)}` : "";
-          const selectVal = `${item.nama} (${formatRupiah(item.harga)})`;
-          return `
-            <article class="menu-card">
-              <div class="menu-top">
-                <div class="menu-name">${escapeHtml(item.nama)}</div>
-                <div class="menu-price">${formatRupiah(item.harga)}${satuan}</div>
-              </div>
-              <div class="menu-cat-label">${escapeHtml(item.kategori)}</div>
-              ${item.deskripsi ? `<p class="menu-desc">${escapeHtml(item.deskripsi)}</p>` : ""}
-              <div class="menu-card-footer">
-                <div class="menu-meta"><strong>Alergen:</strong> ${escapeHtml(alergenText)}</div>
-                <button type="button" class="btn-pick-menu" data-pick="${escapeHtml(selectVal)}">Pilih</button>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
-
-      menuList.querySelectorAll(".btn-pick-menu").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const paketSelect = document.getElementById("paket_pilihan");
-          paketSelect.value = btn.dataset.pick;
-          document.getElementById("reservasi").scrollIntoView({ behavior: "smooth" });
-        });
-      });
-    }
-
-    async function loadMenu() {
-      const menuList = document.getElementById("menuList");
-      const paketSelect = document.getElementById("paket_pilihan");
-      try {
-        const res = await fetch("/api/menu");
-        const json = await res.json();
-        if (!json.ok || !json.data.length) {
-          menuList.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Daftar menu belum tersedia.</div>';
-          return;
-        }
-        allMenuItems = json.data;
-        renderMenuCategories();
-        renderMenuList();
-
-        json.data.forEach((item) => {
-          const opt = document.createElement("option");
-          opt.value = `${item.nama} (${formatRupiah(item.harga)})`;
-          opt.textContent = `${item.nama} — ${formatRupiah(item.harga)}${item.satuan ? `/${item.satuan}` : ""}`;
-          paketSelect.appendChild(opt);
-        });
-      } catch (e) {
-        menuList.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Gagal memuat menu. Silakan muat ulang halaman.</div>';
-      }
-    }
-
-    function renderTicket(data) {
-      const container = document.getElementById("ticketContainer");
-      const waText = encodeURIComponent(
-        `Halo Admin D'Fanara, saya sudah membuat reservasi.\n` +
-        `Kode Booking: ${data.kode_reservasi}\n` +
-        `Nama: ${data.nama}\n` +
-        `Area/Meja: ${data.level_area} (${data.nomor_meja})\n` +
-        `Jadwal: ${data.tanggal_kunjungan} pukul ${data.jam_kehadiran} WIB\n` +
-        `Jumlah Tamu: ${data.jumlah_tamu} orang`
-      );
-      container.classList.remove("is-hidden");
-      container.innerHTML = `
-        <div class="ticket-card">
-          <div class="ticket-head">
-            <div>
-              <div class="ticket-label">Tiket Booking Digital</div>
-              <div class="ticket-code">${escapeHtml(data.kode_reservasi)}</div>
+        <div class="wizard-step" data-step="3">
+          <div class="calendar-shell">
+            <div class="calendar-head">
+              <button type="button" id="calendarPrev" aria-label="Bulan sebelumnya">&larr;</button>
+              <strong id="calendarMonth"></strong>
+              <button type="button" id="calendarNext" aria-label="Bulan berikutnya">&rarr;</button>
             </div>
-            <span class="ticket-status-tag">${escapeHtml(data.status_reservasi)}</span>
-          </div>
-          <div class="ticket-rows">
-            <div><div class="ticket-label">Nama Pemesan</div><strong>${escapeHtml(data.nama)}</strong></div>
-            <div><div class="ticket-label">Nomor WhatsApp</div><strong>${escapeHtml(data.no_whatsapp)}</strong></div>
-            <div><div class="ticket-label">Area &amp; Meja</div><strong>${escapeHtml(data.level_area)} (${escapeHtml(data.nomor_meja)})</strong></div>
-            <div><div class="ticket-label">Jadwal</div><strong>${escapeHtml(data.tanggal_kunjungan)} | ${escapeHtml(data.jam_kehadiran)} WIB</strong></div>
-            <div><div class="ticket-label">Jumlah Tamu</div><strong>${data.jumlah_tamu} orang</strong></div>
-            <div><div class="ticket-label">Paket / Menu Awal</div><strong>${escapeHtml(data.paket_pilihan)}</strong></div>
-          </div>
-          <div class="quick-actions">
-            <a class="btn btn-secondary" href="https://wa.me/${appConfig.wa_number}?text=${waText}" target="_blank" rel="noopener noreferrer">Kirim Konfirmasi ke WhatsApp Admin</a>
-            <a class="btn btn-outline" href="${appConfig.maps_url}" target="_blank" rel="noopener noreferrer">Petunjuk Arah</a>
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
           </div>
         </div>
-      `;
-      container.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
 
-    function renderTimeSlots() {
-      const dateInput = document.getElementById("tanggal_kunjungan");
-      const hiddenInput = document.getElementById("jam_kehadiran");
-      const container = document.getElementById("timeSlots");
-      const hint = document.getElementById("jamHint");
+        <div class="wizard-step" data-step="4">
+          <div class="final-grid">
+            <div>
+              <label class="field-label" for="reservationName">Nama pemesan</label>
+              <input class="modal-input" id="reservationName" type="text" autocomplete="name" placeholder="Nama lengkap" />
+              <label class="field-label" for="reservationPhone">Nomor WhatsApp</label>
+              <input class="modal-input" id="reservationPhone" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" />
+              <label class="field-label" for="reservationNote">Catatan / alergi</label>
+              <textarea class="modal-input" id="reservationNote" rows="2" placeholder="Opsional"></textarea>
+            </div>
+            <div>
+              <span class="field-label">Slot waktu</span>
+              <div class="time-grid" id="timeSlots"></div>
+              <div class="availability-summary" id="availabilitySummary">Memuat ketersediaan...</div>
+            </div>
+          </div>
+        </div>
 
-      if (!dateInput.value) return;
+        <div class="wizard-actions">
+          <button type="button" class="wizard-back" id="wizardBack">Kembali</button>
+          <button type="button" class="wizard-next" id="wizardNext">Lanjut</button>
+        </div>
+      </div>
+      <div class="booking-ticket" id="bookingTicket" aria-live="polite"></div>
+    </div>
+  </div>
 
-      const [y, m, d] = dateInput.value.split("-").map(Number);
-      const selectedDate = new Date(y, m - 1, d);
-      const day = selectedDate.getDay();
-      const isWeekend = day === 0 || day === 6;
-
-      const startHour = 11;
-      const endHour = isWeekend ? 22 : 21;
-
-      const now = new Date();
-      const isToday =
-        selectedDate.getFullYear() === now.getFullYear() &&
-        selectedDate.getMonth() === now.getMonth() &&
-        selectedDate.getDate() === now.getDate();
-      const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
-      const slots = [];
-      for (let h = startHour; h <= endHour; h++) {
-        slots.push(`${String(h).padStart(2, "0")}:00`);
-        slots.push(`${String(h).padStart(2, "0")}:30`);
-      }
-
-      let currentSelected = hiddenInput.value || "19:00";
-      const isValidSelection = slots.some((slot) => {
-        const [sh, sm] = slot.split(":").map(Number);
-        return slot === currentSelected && (!isToday || sh * 60 + sm > currentMinutes);
-      });
-
-      if (!isValidSelection) {
-        const firstAvailable = slots.find((slot) => {
-          const [sh, sm] = slot.split(":").map(Number);
-          return !isToday || sh * 60 + sm > currentMinutes;
-        });
-        currentSelected = firstAvailable || "";
-        hiddenInput.value = currentSelected;
-      }
-
-      container.innerHTML = slots
-        .map((slot) => {
-          const [sh, sm] = slot.split(":").map(Number);
-          const disabled = isToday && sh * 60 + sm <= currentMinutes;
-          const activeClass = slot === currentSelected && !disabled ? "active" : "";
-          return `<button type="button" class="time-slot-btn ${activeClass}" data-time="${slot}" ${disabled ? "disabled" : ""}>${slot}</button>`;
-        })
-        .join("");
-
-      container.querySelectorAll(".time-slot-btn:not(:disabled)").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          container.querySelectorAll(".time-slot-btn").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          hiddenInput.value = btn.dataset.time;
-          loadTableAvailability();
-        });
-      });
-
-      hint.textContent = isWeekend
-        ? "Akhir pekan buka 11:00–23:00 WIB (slot terakhir 22:30)."
-        : "Senin–Jumat buka 11:00–22:00 WIB (slot terakhir 21:30).";
-
-      loadTableAvailability();
-    }
-
-    document.getElementById("reservationForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      clearAlert();
-      const submitBtn = document.getElementById("submitBtn");
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Memproses reservasi...";
-
-      const payload = {
-        nama: document.getElementById("nama").value,
-        no_whatsapp: document.getElementById("no_whatsapp").value,
-        tanggal_kunjungan: document.getElementById("tanggal_kunjungan").value,
-        jam_kehadiran: document.getElementById("jam_kehadiran").value,
-        jumlah_tamu: Number(document.getElementById("jumlah_tamu").value),
-        level_area: document.getElementById("level_area").value,
-        nomor_meja: document.getElementById("nomor_meja").value,
-        paket_pilihan: document.getElementById("paket_pilihan").value,
-        catatan: document.getElementById("catatan").value
-      };
-
-      try {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "reserve", payload })
-        });
-        const json = await res.json();
-        if (!res.ok || !json.ok) {
-          showAlert(json.message || "Reservasi gagal diproses.", "error");
-        } else {
-          showAlert("Reservasi berhasil dibuat. Simpan atau tangkap layar tiket booking Anda di bawah ini.", "success");
-          renderTicket(json.data);
-          e.target.reset();
-          clearSelectedTable();
-          setTodayDate();
-          renderTimeSlots();
-        }
-      } catch (err) {
-        showAlert("Tidak dapat terhubung ke server. Pastikan server backend aktif.", "error");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Konfirmasi & Buat Kode Booking";
-      }
-    });
-
-    document.getElementById("clearTableBtn").addEventListener("click", clearSelectedTable);
-    document.getElementById("tanggal_kunjungan").addEventListener("change", renderTimeSlots);
-    document.getElementById("level_area").addEventListener("change", () => {
-      clearSelectedTable();
-      loadTableAvailability();
-    });
-    document.getElementById("jumlah_tamu").addEventListener("input", loadTableAvailability);
-    document.getElementById("menuSearch").addEventListener("input", renderMenuList);
-
-    setTodayDate();
-    renderTimeSlots();
-    loadConfig();
-    loadMenu();
-  </script>
+  <script src="app.js" defer></script>
 </body>
 </html>
