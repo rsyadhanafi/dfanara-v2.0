@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D'Fanara Reservation System v2.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-mark">
+        <img
+          src="images/dfanara-logo cream.svg"
+          alt="Logo D'Fanara"
+          class="brand-logo"
+          style="height: 48px; width: auto; object-fit: contain;"
+        />
+        <div>
+          <div class="brand-title">D'Fanara Cafe &amp; Resto</div>
+          <div class="brand-sub">Padang</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a id="waTopBtn" href="https://wa.me/62811661597" target="_blank" rel="noopener" class="btn btn-outline">Hubungi Admin WhatsApp</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Reservasi meja lebih cepat tanpa antre balas chat</h1>
+      <p>
+        Pilih area favorit Anda mulai dari Level 1 hingga Level 5 atau Meeting Room, cek daftar menu beserta catatan alergen, dan dapatkan kode booking langsung dari layar ponsel.
+      </p>
+      <div class="quick-actions">
+        <a href="#reservasi" class="btn btn-primary">Reservasi Meja</a>
+        <a href="#menu" class="btn btn-secondary">Lihat Menu dan Paket</a>
+        <a id="waHeroBtn" href="https://wa.me/62811661597" target="_blank" rel="noopener" class="btn btn-outline">Hubungi Admin WhatsApp</a>
+      </div>
+      <div class="meta-strip">
+        <div class="meta-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <span id="alamatText">Jl. Siti Nurbaya, Kel. Bukit Gado-gado, Kec. Padang Selatan, Kota Padang</span>
+        </div>
+        <div class="meta-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          <span id="jamText">Senin–Jumat 11:00 - 22:00 WIB | Sabtu–Minggu 11:00 - 23:00 WIB</span>
+        </div>
+        <a id="mapsLink" class="meta-item" href="https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang" target="_blank" rel="noopener" style="color: #7A0A0A; font-weight: 600;">
+          Buka Peta Lokasi
+        </a>
+      </div>
+    </section>
+
+    <section id="reservasi" class="section">
+      <div class="section-header">
+        <h2>Formulir Reservasi Meja</h2>
+        <p>Sistem mengalokasikan meja kosong secara otomatis agar tidak bentrok jadwal.</p>
+      </div>
+
+      <div id="formAlert" class="alert" role="alert"></div>
+
+      <form id="reservationForm" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="nama">Nama Lengkap</label>
+            <input id="nama" name="nama" type="text" placeholder="Contoh: Andi Pratama" required />
+          </div>
+          <div class="field">
+            <label for="no_whatsapp">Nomor WhatsApp</label>
+            <input id="no_whatsapp" name="no_whatsapp" type="tel" placeholder="08xx-xxxx-xxxx" required />
+          </div>
+          <div class="field">
+            <label for="tanggal_kunjungan">Tanggal Kunjungan</label>
+            <input id="tanggal_kunjungan" name="tanggal_kunjungan" type="date" required />
+          </div>
+          <div class="field form-full">
+            <label>Jam Kedatangan (WIB)</label>
+            <input id="jam_kehadiran" name="jam_kehadiran" type="hidden" value="19:00" required />
+            <div id="timeSlots" class="time-slots"></div>
+            <small id="jamHint" class="field-hint"></small>
+          </div>
+          <div class="field">
+            <label for="jumlah_tamu">Jumlah Tamu</label>
+            <input id="jumlah_tamu" name="jumlah_tamu" type="number" min="1" max="30" value="2" required />
+          </div>
+          <div class="field">
+            <label for="level_area">Pilihan Area / Lantai</label>
+            <select id="level_area" name="level_area">
+              <option value="Semua Area">Carikan Area Terbaik (Otomatis)</option>
+              <option value="Level 1">Level 1</option>
+              <option value="Level 2">Level 2</option>
+              <option value="Level 3">Level 3</option>
+              <option value="Level 4">Level 4</option>
+              <option value="Level 5">Level 5</option>
+              <option value="Meeting Room">Meeting Room</option>
+            </select>
+          </div>
+          <div class="field form-full">
+            <label for="paket_pilihan">Paket / Menu Awal (Opsional)</label>
+            <select id="paket_pilihan" name="paket_pilihan">
+              <option value="-">Pesan di tempat</option>
+            </select>
+          </div>
+          <div class="field form-full">
+            <label for="catatan">Catatan Khusus / Alergi Makanan (Opsional)</label>
+            <textarea id="catatan" name="catatan" rows="2" placeholder="Misal: kursi dekat jendela, alergi kacang"></textarea>
+          </div>
+          <div class="form-full">
+            <button id="submitBtn" type="submit" class="btn btn-primary" style="width: 100%;">Konfirmasi &amp; Buat Kode Booking</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="ticketContainer" style="display: none;"></div>
+    </section>
+
+    <section id="menu" class="section">
+      <div class="section-header">
+        <h2>Katalog Menu dan Paket</h2>
+        <p>Dilengkapi informasi harga dan catatan alergen.</p>
+      </div>
+      <div id="menuList" class="menu-list">
+        <div class="empty-state">Memuat katalog menu...</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>D'Fanara Reservation System v2.0 — Web Reservasi &amp; WhatsApp Handoff</div>
+    <div style="margin-top: 6px;">
+      Ikuti kami di Instagram:
+      <a href="https://instagram.com/defanaracafenresto" target="_blank" rel="noopener" style="color: #7A0A0A; font-weight: 600;">@defanaracafenresto</a>
+    </div>
+  </footer>
+
+  <script>
+    let appConfig = {
+      wa_number: "62811661597",
+      maps_url: "https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang"
+    };
+
+    function formatRupiah(angka) {
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(angka);
+    }
+
+    function setTodayDate() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      const dateInput = document.getElementById("tanggal_kunjungan");
+      dateInput.value = `${yyyy}-${mm}-${dd}`;
+      dateInput.min = `${yyyy}-${mm}-${dd}`;
+    }
+
+    function showAlert(message, type) {
+      const el = document.getElementById("formAlert");
+      el.textContent = message;
+      el.className = `alert show ${type === "error" ? "alert-error" : "alert-success"}`;
+    }
+
+    function clearAlert() {
+      const el = document.getElementById("formAlert");
+      el.className = "alert";
+      el.textContent = "";
+    }
+
+    async function loadConfig() {
+      try {
+        const res = await fetch("/api/config");
+        const json = await res.json();
+        if (json.ok) {
+          appConfig = json;
+          document.getElementById("alamatText").textContent = json.alamat;
+          document.getElementById("jamText").textContent = json.jam_operasional;
+          document.getElementById("mapsLink").href = json.maps_url;
+          const waMsg = encodeURIComponent("Halo Admin D'Fanara, saya ingin bertanya seputar reservasi meja.");
+          document.getElementById("waTopBtn").href = `https://wa.me/${json.wa_number}?text=${waMsg}`;
+          document.getElementById("waHeroBtn").href = `https://wa.me/${json.wa_number}?text=${waMsg}`;
+        }
+      } catch (e) {
+        console.warn("Gagal memuat konfigurasi:", e);
+      }
+    }
+
+    async function loadMenu() {
+      const menuList = document.getElementById("menuList");
+      const paketSelect = document.getElementById("paket_pilihan");
+      try {
+        const res = await fetch("/api/menu");
+        const json = await res.json();
+        if (!json.ok || !json.data.length) {
+          menuList.innerHTML = '<div class="empty-state">Daftar menu belum tersedia.</div>';
+          return;
+        }
+        menuList.innerHTML = json.data
+          .map((item) => {
+            const alergenText = item.alergen?.length ? item.alergen.join(", ") : "Tidak ada alergen umum tercatat";            return `
+              <article class="menu-card">
+                <div class="menu-top">
+                  <div class="menu-name">${item.nama}</div>
+                  <div class="menu-price">${formatRupiah(item.harga)}</div>
+                </div>
+                <p class="menu-desc">${item.deskripsi || item.kategori || ""}</p>
+                <div class="menu-meta"><strong>Alergen:</strong> ${alergenText}</div>
+              </article>
+            `;
+          })
+          .join("");
+
+        json.data.forEach((item) => {
+          const opt = document.createElement("option");
+          opt.value = `${item.nama} (${formatRupiah(item.harga)})`;
+          opt.textContent = `${item.nama} — ${formatRupiah(item.harga)}`;
+          paketSelect.appendChild(opt);
+        });
+      } catch (e) {
+        menuList.innerHTML = '<div class="empty-state">Gagal memuat menu. Silakan muat ulang halaman.</div>';
+      }
+    }
+
+    function renderTicket(data) {
+      const container = document.getElementById("ticketContainer");
+      const waText = encodeURIComponent(
+        `Halo Admin D'Fanara, saya sudah membuat reservasi.
+` +
+        `Kode Booking: ${data.kode_reservasi}
+` +
+        `Nama: ${data.nama}
+` +
+        `Area/Meja: ${data.level_area} (${data.nomor_meja})
+` +
+        `Jadwal: ${data.tanggal_kunjungan} pukul ${data.jam_kehadiran} WIB
+` +
+        `Jumlah Tamu: ${data.jumlah_tamu} orang`
+      );
+      container.style.display = "block";
+      container.innerHTML = `
+        <div class="ticket-card">
+          <div class="ticket-label">Tiket Booking Digital</div>
+          <div class="ticket-code">${data.kode_reservasi}</div>
+          <div class="ticket-rows">
+            <div><div class="ticket-label">Nama Pemesan</div><strong>${data.nama}</strong></div>
+            <div><div class="ticket-label">Status</div><strong>${data.status_reservasi}</strong></div>
+            <div><div class="ticket-label">Area &amp; Meja</div><strong>${data.level_area} (${data.nomor_meja})</strong></div>
+            <div><div class="ticket-label">Jadwal</div><strong>${data.tanggal_kunjungan} | ${data.jam_kehadiran} WIB</strong></div>
+            <div><div class="ticket-label">Jumlah Tamu</div><strong>${data.jumlah_tamu} orang</strong></div>
+            <div><div class="ticket-label">Paket/Menu Awal</div><strong>${data.paket_pilihan}</strong></div>
+          </div>
+          <div class="quick-actions">
+            <a class="btn btn-secondary" href="https://wa.me/${appConfig.wa_number}?text=${waText}" target="_blank" rel="noopener">Kirim Konfirmasi ke WhatsApp Admin</a>
+            <a class="btn btn-outline" href="${appConfig.maps_url}" target="_blank" rel="noopener">Petunjuk Arah</a>
+          </div>
+        </div>
+      `;
+      container.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    document.getElementById("reservationForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAlert();
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Memproses reservasi...";
+
+      const payload = {
+        nama: document.getElementById("nama").value,
+        no_whatsapp: document.getElementById("no_whatsapp").value,
+        tanggal_kunjungan: document.getElementById("tanggal_kunjungan").value,
+        jam_kehadiran: document.getElementById("jam_kehadiran").value,
+        jumlah_tamu: Number(document.getElementById("jumlah_tamu").value),
+        level_area: document.getElementById("level_area").value,
+        paket_pilihan: document.getElementById("paket_pilihan").value,
+        catatan: document.getElementById("catatan").value
+      };
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "reserve", payload })
+        });
+        const json = await res.json();
+        if (!res.ok || !json.ok) {
+          showAlert(json.message || "Reservasi gagal diproses.", "error");
+        } else {
+          showAlert("Reservasi berhasil dibuat. Simpan atau tangkap layar tiket booking Anda di bawah ini.", "success");
+          renderTicket(json.data);
+          e.target.reset();
+          setTodayDate();
+          renderTimeSlots();
+        }
+      } catch (err) {
+        showAlert("Tidak dapat terhubung ke server. Pastikan server backend aktif.", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Konfirmasi & Buat Kode Booking";
+      }
+    });
+
+    function renderTimeSlots() {
+      const dateInput = document.getElementById("tanggal_kunjungan");
+      const hiddenInput = document.getElementById("jam_kehadiran");
+      const container = document.getElementById("timeSlots");
+      const hint = document.getElementById("jamHint");
+
+      if (!dateInput.value) return;
+
+      const [y, m, d] = dateInput.value.split("-").map(Number);
+      const selectedDate = new Date(y, m - 1, d);
+      const day = selectedDate.getDay(); // 0 = Minggu, 6 = Sabtu
+      const isWeekend = day === 0 || day === 6;
+
+      // Batas jam slot (interval 30 menit)
+      const startHour = 11;
+      const endHour = isWeekend ? 22 : 21; // slot terakhir 22:30 (weekend) / 21:30 (weekday)
+
+      const now = new Date();
+      const isToday =
+        selectedDate.getFullYear() === now.getFullYear() &&
+        selectedDate.getMonth() === now.getMonth() &&
+        selectedDate.getDate() === now.getDate();
+      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+      const slots = [];
+      for (let h = startHour; h <= endHour; h++) {
+        slots.push(`${String(h).padStart(2, "0")}:00`);
+        slots.push(`${String(h).padStart(2, "0")}:30`);
+      }
+
+      let currentSelected = hiddenInput.value || "19:00";
+      const isValidSelection = slots.some((slot) => {
+        const [sh, sm] = slot.split(":").map(Number);
+        return slot === currentSelected && (!isToday || sh * 60 + sm > currentMinutes);
+      });
+
+      if (!isValidSelection) {
+        const firstAvailable = slots.find((slot) => {
+          const [sh, sm] = slot.split(":").map(Number);
+          return !isToday || sh * 60 + sm > currentMinutes;
+        });
+        currentSelected = firstAvailable || "";
+        hiddenInput.value = currentSelected;
+      }
+
+      container.innerHTML = slots
+        .map((slot) => {
+          const [sh, sm] = slot.split(":").map(Number);
+          const disabled = isToday && sh * 60 + sm <= currentMinutes;
+          const activeClass = slot === currentSelected && !disabled ? "active" : "";
+          return `<button type="button" class="time-slot-btn ${activeClass}" data-time="${slot}" ${disabled ? "disabled" : ""}>${slot}</button>`;
+        })
+        .join("");
+
+      container.querySelectorAll(".time-slot-btn:not(:disabled)").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          container.querySelectorAll(".time-slot-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          hiddenInput.value = btn.dataset.time;
+        });
+      });
+
+      hint.textContent = isWeekend
+        ? "Akhir pekan buka 11:00–23:00 WIB (slot terakhir 22:30)."
+        : "Senin–Jumat buka 11:00–22:00 WIB (slot terakhir 21:30).";
+    }
+
+    // Jalankan ulang tiap tanggal diganti
+    document.getElementById("tanggal_kunjungan").addEventListener("change", renderTimeSlots);
+
+    setTodayDate();
+    renderTimeSlots();
+    loadConfig();
+    loadMenu();
+  </script>
+</body>
+</html>
