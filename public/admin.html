@@ -10,46 +10,60 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Layar Kunci PIN -->
-  <div id="pinGate" style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:#F8F4F0;">
-    <div style="width:100%; max-width:380px; background:#fff; border:1px solid #e6dfd9; border-radius:14px; padding:28px; box-shadow:0 8px 24px rgba(0,0,0,0.06);">
-      <h2 style="margin:0 0 6px; color:#7A0A0A;">Admin D'Fanara</h2>
-      <p style="margin:0 0 18px; color:#5e504a; font-size:0.9rem;">Masukkan PIN Admin untuk membuka dashboard.</p>
-      <div id="pinError" style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:8px; background:#fdecea; color:#b42318; font-size:0.88rem;"></div>
+  <!-- Layar Kunci PIN Admin -->
+  <div id="pinGate" class="pin-gate">
+    <div class="pin-card">
+      <img
+        src="images/dfanara-logo red.svg"
+        alt="Logo D'Fanara Coffee Shop & Resto"
+        class="pin-logo"
+        width="118"
+        height="46"
+        fetchpriority="high"
+      />
+      <h1>Admin D'Fanara</h1>
+      <p class="pin-subtitle">Masukkan PIN staf untuk memantau reservasi dan status meja.</p>
+      <div id="pinError" class="pin-error" role="alert"></div>
       <form id="pinForm">
+        <label for="pinInput" class="sr-only">PIN Admin</label>
         <input
           id="pinInput"
+          class="pin-input"
           type="password"
           inputmode="numeric"
           placeholder="Masukkan PIN"
           autocomplete="current-password"
           required
-          style="width:100%; box-sizing:border-box; padding:11px 12px; border:1px solid #d9cfc7; border-radius:8px; margin-bottom:12px; font-size:1rem;"
         />
-        <button id="pinSubmitBtn" type="submit" style="width:100%; padding:11px; border:none; border-radius:8px; background:#7A0A0A; color:#fff; font-weight:700; cursor:pointer;">
+        <button id="pinSubmitBtn" type="submit" class="btn btn-primary btn-full">
           Masuk ke Dashboard
         </button>
       </form>
-      <a href="index.html" style="display:block; text-align:center; margin-top:14px; font-size:0.88rem; color:#7A0A0A; text-decoration:none;">
-        ← Kembali ke Halaman Pelanggan
-      </a>
+      <a href="index.html" class="pin-back-link">← Kembali ke Halaman Pelanggan</a>
     </div>
   </div>
 
-  <!-- Isi Dashboard (Disembunyikan sebelum PIN valid) -->
-  <div id="adminApp" style="display:none;">
+  <!-- Isi Dashboard Admin -->
+  <div id="adminApp" class="is-hidden">
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand-mark">
-          <div>
+          <img
+            src="images/dfanara-logo cream.svg"
+            alt="Logo D'Fanara Coffee Shop & Resto"
+            class="brand-logo"
+            width="104"
+            height="42"
+          />
+          <div class="brand-text">
             <div class="brand-title">Dashboard Admin D'Fanara</div>
             <div class="brand-sub">Pantau Reservasi &amp; Status Meja</div>
           </div>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button id="refreshBtn" class="nav-link" style="background:transparent; cursor:pointer;" type="button">Muat Ulang</button>
-          <button id="logoutBtn" class="nav-link" style="background:transparent; cursor:pointer;" type="button">Logout</button>
-          <a class="nav-link" href="index.html">Halaman Pelanggan</a>
+        <div class="topbar-actions">
+          <button id="refreshBtn" class="btn btn-on-dark" type="button">Muat Ulang</button>
+          <button id="logoutBtn" class="btn btn-on-dark" type="button">Logout</button>
+          <a class="btn btn-on-dark-solid" href="index.html">Web Pelanggan</a>
         </div>
       </div>
     </header>
@@ -57,11 +71,43 @@
     <main class="container">
       <div id="adminAlert" class="alert" role="alert"></div>
 
-      <section class="section">
+      <!-- Ringkasan Data Asli dari SQLite (Tanpa Angka Dummy) -->
+      <section class="stats-grid" aria-label="Ringkasan data operasional">
+        <div class="stat-card">
+          <div class="stat-label">Total Reservasi</div>
+          <div class="stat-value" id="statTotalRes">0</div>
+          <div class="stat-sub">Tercatat di SQLite</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Menunggu Verifikasi</div>
+          <div class="stat-value" id="statPendingRes">0</div>
+          <div class="stat-sub">Status Pending</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Dikonfirmasi</div>
+          <div class="stat-value" id="statConfirmedRes">0</div>
+          <div class="stat-sub">Siap datang</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Meja Tersedia</div>
+          <div class="stat-value" id="statAvailableTables">0 / 0</div>
+          <div class="stat-sub">Total unit meja &amp; ruang</div>
+        </div>
+      </section>
+
+      <!-- Daftar Reservasi Masuk -->
+      <section class="section" aria-labelledby="resHeading">
         <div class="section-header">
-          <h2>Daftar Reservasi Masuk</h2>
+          <h2 id="resHeading">Daftar Reservasi Masuk</h2>
           <p id="resCount">Memuat data...</p>
         </div>
+
+        <div class="admin-toolbar">
+          <label for="resSearch" class="sr-only">Cari reservasi</label>
+          <input id="resSearch" type="search" class="admin-search" placeholder="Cari kode booking, nama, atau nomor WA..." />
+          <div id="resStatusTabs" class="filter-tabs" role="tablist" aria-label="Filter status reservasi"></div>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -81,11 +127,15 @@
         </div>
       </section>
 
-      <section class="section">
+      <!-- Status Meja per Area -->
+      <section class="section" aria-labelledby="tablesHeading">
         <div class="section-header">
-          <h2>Status Meja per Area</h2>
-          <p>Ubah status meja langsung saat tamu tiba atau selesai.</p>
+          <h2 id="tablesHeading">Status Meja per Area</h2>
+          <p>Ubah status meja langsung saat tamu tiba, selesai, atau meja perbaikan.</p>
         </div>
+
+        <div id="tableAreaTabs" class="filter-tabs" style="margin-bottom: 14px;" role="tablist" aria-label="Filter area meja"></div>
+
         <div id="tablesGrid" class="table-grid">
           <div class="empty-state">Memuat status meja...</div>
         </div>
@@ -93,18 +143,31 @@
     </main>
 
     <footer class="footer">
-      D'Fanara Internal Operations — SQLite Real-Time Sync
+      D'Fanara Internal Operations — Terhubung ke SQLite secara langsung
     </footer>
   </div>
 
-  <script>
+  <script defer>
     let refreshTimer = null;
+    let cachedReservations = [];
+    let cachedTables = [];
+    let activeResStatus = "Semua";
+    let activeTableArea = "Semua Area";
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function showAdminAlert(msg, type) {
       const el = document.getElementById("adminAlert");
       el.textContent = msg;
       el.className = `alert show ${type === "error" ? "alert-error" : "alert-success"}`;
-      setTimeout(() => {
+      clearTimeout(window.__adminAlertTimer);
+      window.__adminAlertTimer = setTimeout(() => {
         el.className = "alert";
       }, 3500);
     }
@@ -118,21 +181,21 @@
         clearInterval(refreshTimer);
         refreshTimer = null;
       }
-      document.getElementById("adminApp").style.display = "none";
-      document.getElementById("pinGate").style.display = "flex";
+      document.getElementById("adminApp").classList.add("is-hidden");
+      document.getElementById("pinGate").classList.remove("is-hidden");
       const errEl = document.getElementById("pinError");
       if (errorMsg) {
         errEl.textContent = errorMsg;
-        errEl.style.display = "block";
+        errEl.classList.add("show");
       } else {
-        errEl.style.display = "none";
+        errEl.classList.remove("show");
       }
       document.getElementById("pinInput").focus();
     }
 
     function showAdminApp() {
-      document.getElementById("pinGate").style.display = "none";
-      document.getElementById("adminApp").style.display = "block";
+      document.getElementById("pinGate").classList.add("is-hidden");
+      document.getElementById("adminApp").classList.remove("is-hidden");
       loadAll();
       if (!refreshTimer) {
         refreshTimer = setInterval(loadAll, 15000);
@@ -175,66 +238,125 @@
       return "dot-maintenance";
     }
 
-    async function loadReservations() {
+    function renderResStatusTabs() {
+      const container = document.getElementById("resStatusTabs");
+      const statuses = ["Semua", "Pending", "Dikonfirmasi", "Selesai", "Dibatalkan"];
+      container.innerHTML = statuses
+        .map(
+          (st) => `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${st === activeResStatus}"
+              class="filter-tab ${st === activeResStatus ? "active" : ""}"
+              data-status="${st}"
+            >${st}</button>
+          `
+        )
+        .join("");
+
+      container.querySelectorAll(".filter-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeResStatus = btn.dataset.status;
+          renderResStatusTabs();
+          renderReservations();
+        });
+      });
+    }
+
+    function renderReservations() {
       const body = document.getElementById("reservationsBody");
       const countEl = document.getElementById("resCount");
+      const keyword = document.getElementById("resSearch").value.trim().toLowerCase();
+
+      const filtered = cachedReservations.filter((r) => {
+        const matchStatus = activeResStatus === "Semua" || r.status_reservasi === activeResStatus;
+        const matchSearch =
+          !keyword ||
+          r.kode_reservasi.toLowerCase().includes(keyword) ||
+          r.nama.toLowerCase().includes(keyword) ||
+          r.no_whatsapp.toLowerCase().includes(keyword);
+        return matchStatus && matchSearch;
+      });
+
+      countEl.textContent = `${filtered.length} dari ${cachedReservations.length} reservasi ditampilkan`;
+
+      if (!filtered.length) {
+        body.innerHTML = '<tr><td colspan="6"><div class="empty-state">Belum ada reservasi yang sesuai filter ini.</div></td></tr>';
+        return;
+      }
+
+      body.innerHTML = filtered
+        .map((r) => {
+          const waText = encodeURIComponent(
+            `Halo Kak ${r.nama}, admin D'Fanara ingin mengonfirmasi reservasi ${r.kode_reservasi} (${r.tanggal_kunjungan} jam ${r.jam_kehadiran} WIB, ${r.nomor_meja}).`
+          );
+          const waLink = `https://wa.me/${encodeURIComponent(r.no_whatsapp)}?text=${waText}`;
+          return `
+            <tr>
+              <td><strong>${escapeHtml(r.kode_reservasi)}</strong></td>
+              <td>
+                <div>${escapeHtml(r.nama)}</div>
+                <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="wa-inline-link">Chat WA: ${escapeHtml(r.no_whatsapp)}</a>
+              </td>
+              <td>${escapeHtml(r.level_area)}<br /><small>${escapeHtml(r.nomor_meja)}</small></td>
+              <td>${escapeHtml(r.tanggal_kunjungan)}<br /><small>${escapeHtml(r.jam_kehadiran)} WIB</small></td>
+              <td>${r.jumlah_tamu} org</td>
+              <td>
+                <select data-code="${escapeHtml(r.kode_reservasi)}" class="status-select res-status-select" aria-label="Status reservasi ${escapeHtml(r.kode_reservasi)}">
+                  ${["Pending", "Dikonfirmasi", "Selesai", "Dibatalkan"]
+                    .map((st) => `<option value="${st}" ${r.status_reservasi === st ? "selected" : ""}>${st}</option>`)
+                    .join("")}
+                </select>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      document.querySelectorAll(".res-status-select").forEach((sel) => {
+        sel.addEventListener("change", async (e) => {
+          const code = e.target.dataset.code;
+          const status_reservasi = e.target.value;
+          try {
+            const r = await adminFetch(`/api/reservations/${encodeURIComponent(code)}/status`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status_reservasi })
+            });
+            const resJson = await r.json();
+            if (r.ok && resJson.ok) {
+              showAdminAlert(`Status ${code} diubah ke ${status_reservasi}.`, "success");
+              loadReservations();
+            } else {
+              showAdminAlert(resJson.message || "Gagal memperbarui status.", "error");
+            }
+          } catch (err) {
+            if (err.message !== "Unauthorized") {
+              showAdminAlert("Gagal terhubung ke server.", "error");
+            }
+          }
+        });
+      });
+    }
+
+    function updateReservationStats() {
+      const total = cachedReservations.length;
+      const pending = cachedReservations.filter((r) => r.status_reservasi === "Pending").length;
+      const confirmed = cachedReservations.filter((r) => r.status_reservasi === "Dikonfirmasi").length;
+      document.getElementById("statTotalRes").textContent = total;
+      document.getElementById("statPendingRes").textContent = pending;
+      document.getElementById("statConfirmedRes").textContent = confirmed;
+    }
+
+    async function loadReservations() {
+      const body = document.getElementById("reservationsBody");
       try {
         const res = await adminFetch("/api/reservations");
         const json = await res.json();
-        if (!json.ok || !json.data.length) {
-          countEl.textContent = "0 reservasi tercatat";
-          body.innerHTML = '<tr><td colspan="6"><div class="empty-state">Belum ada reservasi masuk.</div></td></tr>';
-          return;
-        }
-        countEl.textContent = `${json.data.length} reservasi tercatat`;
-        body.innerHTML = json.data
-          .map((r) => {
-            const waLink = `https://wa.me/${r.no_whatsapp}`;
-            return `
-              <tr>
-                <td><strong>${r.kode_reservasi}</strong></td>
-                <td>
-                  <div>${r.nama}</div>
-                  <a href="${waLink}" target="_blank" rel="noopener" style="font-size:12px; color:#7A0A0A;">${r.no_whatsapp}</a>
-                </td>
-                <td>${r.level_area}<br /><small>${r.nomor_meja}</small></td>
-                <td>${r.tanggal_kunjungan}<br /><small>${r.jam_kehadiran} WIB</small></td>
-                <td>${r.jumlah_tamu} org</td>
-                <td>
-                  <select data-code="${r.kode_reservasi}" class="res-status-select" style="padding:6px 8px; border-radius:6px; border:1px solid #ccc;">
-                    ${["Pending", "Dikonfirmasi", "Selesai", "Dibatalkan"]
-                      .map((st) => `<option value="${st}" ${r.status_reservasi === st ? "selected" : ""}>${st}</option>`)
-                      .join("")}
-                  </select>
-                </td>
-              </tr>
-            `;
-          })
-          .join("");
-
-        document.querySelectorAll(".res-status-select").forEach((sel) => {
-          sel.addEventListener("change", async (e) => {
-            const code = e.target.dataset.code;
-            const status_reservasi = e.target.value;
-            try {
-              const r = await adminFetch(`/api/reservations/${encodeURIComponent(code)}/status`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ status_reservasi })
-              });
-              const resJson = await r.json();
-              if (r.ok && resJson.ok) {
-                showAdminAlert(`Status ${code} diubah ke ${status_reservasi}.`, "success");
-              } else {
-                showAdminAlert(resJson.message || "Gagal memperbarui status.", "error");
-              }
-            } catch (err) {
-              if (err.message !== "Unauthorized") {
-                showAdminAlert("Gagal terhubung ke server.", "error");
-              }
-            }
-          });
-        });
+        cachedReservations = json.ok && Array.isArray(json.data) ? json.data : [];
+        updateReservationStats();
+        renderReservations();
       } catch (e) {
         if (e.message !== "Unauthorized") {
           body.innerHTML = '<tr><td colspan="6"><div class="empty-state">Gagal mengambil data dari server.</div></td></tr>';
@@ -242,62 +364,103 @@
       }
     }
 
+    function renderTableAreaTabs() {
+      const container = document.getElementById("tableAreaTabs");
+      const areas = ["Semua Area", ...new Set(cachedTables.map((t) => t.level_area))];
+      container.innerHTML = areas
+        .map(
+          (area) => `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${area === activeTableArea}"
+              class="filter-tab ${area === activeTableArea ? "active" : ""}"
+              data-area="${escapeHtml(area)}"
+            >${escapeHtml(area)}</button>
+          `
+        )
+        .join("");
+
+      container.querySelectorAll(".filter-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeTableArea = btn.dataset.area;
+          renderTableAreaTabs();
+          renderTables();
+        });
+      });
+    }
+
+    function renderTables() {
+      const grid = document.getElementById("tablesGrid");
+      const availableCount = cachedTables.filter((t) => t.status_kondisi === "Tersedia").length;
+      document.getElementById("statAvailableTables").textContent = `${availableCount} / ${cachedTables.length}`;
+
+      const filtered = cachedTables.filter(
+        (t) => activeTableArea === "Semua Area" || t.level_area === activeTableArea
+      );
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Data meja belum tersedia untuk area ini.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((t) => {
+          return `
+            <div class="table-tile">
+              <div class="table-tile-head">
+                <strong>${escapeHtml(t.nomor_meja)}</strong>
+                <span class="status-text"><span class="status-dot ${getDotClass(t.status_kondisi)}" aria-hidden="true"></span>${escapeHtml(t.status_kondisi)}</span>
+              </div>
+              <div class="table-tile-meta">
+                ${escapeHtml(t.level_area)} — Maks. ${t.kapasitas_maksimal} orang
+              </div>
+              <select data-table="${escapeHtml(t.nomor_meja)}" class="status-select status-select-full table-status-select" aria-label="Status meja ${escapeHtml(t.nomor_meja)}">
+                ${["Tersedia", "Dipesan", "Terisi", "Perbaikan"]
+                  .map((st) => `<option value="${st}" ${t.status_kondisi === st ? "selected" : ""}>${st}</option>`)
+                  .join("")}
+              </select>
+            </div>
+          `;
+        })
+        .join("");
+
+      document.querySelectorAll(".table-status-select").forEach((sel) => {
+        sel.addEventListener("change", async (e) => {
+          const nomorMeja = e.target.dataset.table;
+          const status_kondisi = e.target.value;
+          try {
+            const r = await adminFetch(`/api/tables/${encodeURIComponent(nomorMeja)}/status`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status_kondisi })
+            });
+            const resJson = await r.json();
+            if (r.ok && resJson.ok) {
+              showAdminAlert(`Status meja ${nomorMeja} diubah ke ${status_kondisi}.`, "success");
+              loadTables();
+            } else {
+              showAdminAlert(resJson.message || "Gagal memperbarui status meja.", "error");
+            }
+          } catch (err) {
+            if (err.message !== "Unauthorized") {
+              showAdminAlert("Gagal terhubung ke server.", "error");
+            }
+          }
+        });
+      });
+    }
+
     async function loadTables() {
       const grid = document.getElementById("tablesGrid");
       try {
         const res = await fetch("/api/tables");
         const json = await res.json();
-        if (!json.ok || !json.data.length) {
-          grid.innerHTML = '<div class="empty-state">Data meja belum tersedia.</div>';
-          return;
-        }
-        grid.innerHTML = json.data
-          .map((t) => {
-            return `
-              <div class="table-tile">
-                <div class="table-tile-head">
-                  <strong>${t.nomor_meja}</strong>
-                  <span style="font-size:12px;"><span class="status-dot ${getDotClass(t.status_kondisi)}"></span>${t.status_kondisi}</span>
-                </div>
-                <div style="font-size:13px; color:#4A3D39; margin-bottom:8px;">
-                  ${t.level_area} — Maks. ${t.kapasitas_maksimal} orang
-                </div>
-                <select data-table="${t.nomor_meja}" class="table-status-select" style="width:100%; padding:7px 8px; border-radius:6px; border:1px solid #ccc; background:#fff;">
-                  ${["Tersedia", "Dipesan", "Terisi", "Perbaikan"]
-                    .map((st) => `<option value="${st}" ${t.status_kondisi === st ? "selected" : ""}>${st}</option>`)
-                    .join("")}
-                </select>
-              </div>
-            `;
-          })
-          .join("");
-
-        document.querySelectorAll(".table-status-select").forEach((sel) => {
-          sel.addEventListener("change", async (e) => {
-            const nomorMeja = e.target.dataset.table;
-            const status_kondisi = e.target.value;
-            try {
-              const r = await adminFetch(`/api/tables/${encodeURIComponent(nomorMeja)}/status`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ status_kondisi })
-              });
-              const resJson = await r.json();
-              if (r.ok && resJson.ok) {
-                showAdminAlert(`Status meja ${nomorMeja} diubah ke ${status_kondisi}.`, "success");
-                loadTables();
-              } else {
-                showAdminAlert(resJson.message || "Gagal memperbarui status meja.", "error");
-              }
-            } catch (err) {
-              if (err.message !== "Unauthorized") {
-                showAdminAlert("Gagal terhubung ke server.", "error");
-              }
-            }
-          });
-        });
+        cachedTables = json.ok && Array.isArray(json.data) ? json.data : [];
+        renderTableAreaTabs();
+        renderTables();
       } catch (e) {
-        grid.innerHTML = '<div class="empty-state">Gagal mengambil data meja.</div>';
+        grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Gagal mengambil data meja.</div>';
       }
     }
 
@@ -324,13 +487,14 @@
     });
 
     document.getElementById("refreshBtn").addEventListener("click", loadAll);
-
+    document.getElementById("resSearch").addEventListener("input", renderReservations);
     document.getElementById("logoutBtn").addEventListener("click", () => {
       sessionStorage.removeItem("dfanara_admin_pin");
       showPinGate();
     });
 
-    // Cek otomatis saat halaman dibuka
+    renderResStatusTabs();
+
     if (getAdminPin()) {
       verifyAndEnter(getAdminPin()).catch(() => showPinGate("Tidak dapat terhubung ke server."));
     } else {
