@@ -10,7 +10,7 @@ const db = new sqlite3.Database(dbPath, (err) => {
 
 db.run("PRAGMA busy_timeout = 5000");
 
-// Data final kapasitas meja D'Fanara Coffee Shop & Resto (71 meja + 1 Meeting Room)
+// Kapasitas meja D'Fanara Coffee Shop & Resto (71 meja + 1 Meeting Room)
 const FINAL_TABLES = [
   // Level 1: 10 meja (semua 2 kursi) = 20 kursi
   ["L1-01", "Level 1", 2, "Tersedia"],
@@ -137,11 +137,29 @@ function initDatabase() {
         paket_pilihan TEXT DEFAULT '-',
         catatan TEXT DEFAULT '',
         status_reservasi TEXT NOT NULL DEFAULT 'Pending',
+        status_pembayaran TEXT NOT NULL DEFAULT 'Belum Bayar',
+        catatan_pembayaran TEXT DEFAULT '',
         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (id_pelanggan) REFERENCES pelanggan(id_pelanggan),
         FOREIGN KEY (nomor_meja) REFERENCES meja(nomor_meja)
       )
     `);
+
+    // Kolom verifikasi pembayaran
+    db.all("PRAGMA table_info(reservasi)", (err, cols) => {
+      if (err || !Array.isArray(cols)) return;
+      const names = cols.map((c) => c.name);
+      if (!names.includes("status_pembayaran")) {
+        db.run(
+          "ALTER TABLE reservasi ADD COLUMN status_pembayaran TEXT NOT NULL DEFAULT 'Belum Bayar'"
+        );
+      }
+      if (!names.includes("catatan_pembayaran")) {
+        db.run(
+          "ALTER TABLE reservasi ADD COLUMN catatan_pembayaran TEXT DEFAULT ''"
+        );
+      }
+    });
 
     // Data meja final (Level 1-5 & Meeting Room)
     db.get("SELECT COUNT(*) as count FROM meja", (err, row) => {

@@ -11,175 +11,324 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="customer-page">
+  <!-- Drawer Navigasi -->
   <aside class="drawer" id="drawer" aria-hidden="true">
     <div class="drawer-head">
-      <img src="images/dfanara-logo red.svg" alt="D'Fanara" />
+      <img src="images/dfanara-logo red.svg" alt="D'Fanara Coffee Shop & Resto" width="112" height="44" />
       <button type="button" class="icon-btn" id="closeDrawer" aria-label="Tutup menu">&times;</button>
     </div>
     <nav class="drawer-nav" aria-label="Navigasi utama">
-      <a href="#welcome"><span>01</span> Welcome</a>
-      <a href="#space"><span>02</span> The Space</a>
-      <a href="#menu"><span>03</span> Menu &amp; Paket</a>
-      <a href="#location"><span>04</span> Lokasi</a>
+      <a href="#beranda">Beranda</a>
+      <a href="#tentang">Tentang</a>
+      <a href="#ruang">Area &amp; Ruang</a>
+      <a href="#menu">Menu &amp; Paket</a>
+      <a href="#lokasi">Lokasi</a>
     </nav>
-    <a class="drawer-reserve" href="#" data-open-reservation>Reservasi Meja</a>
+    <button type="button" class="btn btn-primary btn-full" data-open-reservation>Reservasi Meja</button>
   </aside>
   <div class="drawer-scrim" id="drawerScrim"></div>
 
-  <header class="editorial-header">
-    <button type="button" class="menu-trigger" id="openDrawer" aria-label="Buka menu" aria-expanded="false">
-      <span></span><span></span>
+  <!-- Header -->
+  <header class="site-header" id="siteHeader">
+    <button type="button" class="header-link" id="openDrawer" aria-label="Buka navigasi" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <line x1="3" y1="7" x2="21" y2="7"></line>
+        <line x1="3" y1="17" x2="21" y2="17"></line>
+      </svg>
+      <span>Menu</span>
     </button>
-    <a class="header-logo" href="#welcome" aria-label="Kembali ke awal">
-      <img src="images/dfanara-logo cream.svg" alt="D'Fanara Coffee Shop & Resto" />
+    <a class="header-logo" href="#beranda" aria-label="Kembali ke beranda">
+      <img src="images/dfanara-logo cream.svg" alt="D'Fanara Coffee Shop & Resto" width="72" height="36" />
     </a>
-    <button type="button" class="header-reserve" data-open-reservation>Reservasi Meja</button>
+    <div class="header-actions">
+      <a class="header-link hide-mobile" href="#lokasi">Lokasi</a>
+      <button type="button" class="btn-header-cta" data-open-reservation>Reservasi Meja</button>
+    </div>
   </header>
 
-  <nav class="side-dots" aria-label="Navigasi section">
-    <a class="active" href="#welcome" aria-label="Welcome"><span></span></a>
-    <a href="#space" aria-label="The Space"><span></span></a>
-    <a href="#menu" aria-label="Menu"><span></span></a>
-    <a href="#location" aria-label="Lokasi"><span></span></a>
-  </nav>
-
   <main>
-    <section class="hero-editorial" id="welcome" aria-labelledby="heroHeading">
-      <div class="hero-art" aria-hidden="true">
-        <div class="hero-art-sun"></div>
-        <div class="hero-art-table table-left"></div>
-        <div class="hero-art-table table-right"></div>
-        <div class="hero-art-canopy"></div>
-      </div>
-      <div class="hero-overlay"></div>
+    <!-- Hero -->
+    <section class="hero" id="beranda" aria-labelledby="heroHeading">
+      <img
+        src="images/hero-dfanara.webp"
+        alt="Suasana D'Fanara Coffee Shop & Resto di Bukit Gado-gado Padang"
+        class="hero-media"
+        width="1920"
+        height="1080"
+        fetchpriority="high"
+        onerror="this.style.display='none'"
+      />
+      <div class="hero-scrim" aria-hidden="true"></div>
       <div class="hero-content">
-        <p class="eyebrow">Coffee Shop &amp; Resto &middot; Padang</p>
-        <h1 id="heroHeading">The Art Of<br />Gathering</h1>
-        <p class="hero-address" id="alamatText">Jl. Siti Nurbaya, Bukit Gado-gado, Padang Selatan</p>
+        <h1 id="heroHeading">D'Fanara Coffee Shop &amp; Resto</h1>
+        <p class="hero-address" id="alamatText">Jl. Siti Nurbaya, Kel. Bukit Gado-gado, Kec. Padang Selatan, Kota Padang</p>
         <div class="hero-actions">
-          <button type="button" class="hero-primary" data-open-reservation>Reservasi Meja</button>
-          <a class="hero-secondary" href="#menu">Lihat Menu</a>
-          <a id="waHeroBtn" class="hero-secondary" href="https://wa.me/62811661597?text=Halo%20Admin%20D'Fanara%2C%20saya%20ingin%20bertanya%20seputar%20reservasi." target="_blank" rel="noopener noreferrer">WhatsApp Admin</a>
+          <button type="button" class="btn btn-primary" data-open-reservation>Reservasi Meja</button>
+          <a class="btn btn-outline-light" href="#menu">Lihat Menu &amp; Paket</a>
+          <a id="waHeroBtn" class="btn btn-outline-light" href="https://wa.me/62811661597?text=Halo%20Admin%20D'Fanara%2C%20saya%20ingin%20bertanya%20seputar%20reservasi." target="_blank" rel="noopener noreferrer">Hubungi Admin WhatsApp</a>
         </div>
       </div>
-      <div class="hero-info">
-        <div>
-          <span>Hours</span>
-          <strong id="jamText">11:00 - 23:00 WIB</strong>
+      <div class="hero-bottom">
+        <div class="hero-hours">
+          <span class="meta-label">Jam Operasional</span>
+          <strong id="jamText">Senin–Jumat: 11:00 - 22:00 WIB | Sabtu–Minggu: 11:00 - 23:00 WIB</strong>
         </div>
-        <a id="mapsLink" href="https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang" target="_blank" rel="noopener noreferrer">
-          View location
-          <span aria-hidden="true">&nearr;</span>
+        <a id="mapsLink" class="hero-map-link" href="https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang" target="_blank" rel="noopener noreferrer">
+          Petunjuk Arah
         </a>
       </div>
     </section>
 
-    <section class="space-section" id="space" aria-labelledby="spaceHeading">
-      <div class="section-heading">
-        <p class="eyebrow dark">01 &middot; The space</p>
-        <h2 id="spaceHeading">Find your corner.</h2>
-      </div>
-      <div class="space-carousel">
-        <button type="button" class="carousel-arrow" id="spacePrev" aria-label="Area sebelumnya">&larr;</button>
-        <div class="space-track" id="spaceTrack"></div>
-        <button type="button" class="carousel-arrow" id="spaceNext" aria-label="Area berikutnya">&rarr;</button>
-      </div>
-    </section>
-
-    <section class="menu-section" id="menu" aria-labelledby="menuHeading">
-      <div class="section-heading menu-heading">
-        <div>
-          <p class="eyebrow dark">02 &middot; Menu &amp; packages</p>
-          <h2 id="menuHeading">Made to be shared.</h2>
+    <!-- Tentang / Overview -->
+    <section class="section-band overview-section" id="tentang" aria-labelledby="overviewHeading">
+      <div class="page-container">
+        <div class="overview-top">
+          <h2 id="overviewHeading">Tentang D'Fanara</h2>
+          <button type="button" class="btn btn-primary" data-open-reservation>Pesan Meja</button>
         </div>
-        <label class="menu-search">
-          <span class="sr-only">Cari menu</span>
-          <input id="menuSearch" type="search" placeholder="Search the menu" />
-        </label>
-      </div>
-      <div class="category-tabs" id="menuCategoryTabs" role="tablist" aria-label="Kategori menu"></div>
-      <div class="menu-grid" id="menuList">
-        <div class="loading-state">Memuat katalog menu...</div>
+        <nav class="section-subnav" aria-label="Navigasi bagian">
+          <a href="#tentang" class="active">Ringkasan</a>
+          <a href="#ruang">Area &amp; Ruang</a>
+          <a href="#menu">Menu &amp; Paket</a>
+          <a href="#lokasi">Lokasi &amp; Kontak</a>
+        </nav>
+        <div class="overview-grid">
+          <div class="overview-main">
+            <p class="body-copy">
+              Destinasi kopi dan bersantap di perbukitan Bukit Gado-gado, Padang. D'Fanara menyediakan lima level area duduk dengan pemandangan lepas serta satu ruang Meeting Room VIP untuk pertemuan, arisan, ulang tahun, dan reuni.
+            </p>
+            <div class="highlights-list">
+              <h3>Fasilitas &amp; Area</h3>
+              <ul>
+                <li>71 meja di Level 1 hingga Level 5 untuk tamu santai maupun rombongan.</li>
+                <li>Meeting Room VIP (kapasitas 10–30 orang) dengan AC, Smart TV, Sound System, Karaoke, dan Wifi.</li>
+                <li>Area parkir luas dan mushola di lokasi.</li>
+              </ul>
+            </div>
+          </div>
+          <aside class="overview-aside">
+            <div class="info-row">
+              <span class="info-label">Alamat</span>
+              <p id="overviewAddress">Jl. Siti Nurbaya, Kel. Bukit Gado-gado, Kec. Padang Selatan, Kota Padang</p>
+            </div>
+            <div class="info-row">
+              <span class="info-label">WhatsApp Admin</span>
+              <a id="waOverviewLink" href="https://wa.me/62811661597" target="_blank" rel="noopener noreferrer">0811-661-597</a>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Jam Buka</span>
+              <p id="overviewHours">Senin–Jumat: 11:00 - 22:00 WIB<br />Sabtu–Minggu: 11:00 - 23:00 WIB</p>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Batas Keterlambatan</span>
+              <p id="toleranceText">Toleransi keterlambatan reservasi: 15 menit dari jam kehadiran.</p>
+            </div>
+          </aside>
+        </div>
       </div>
     </section>
 
-    <section class="location-section" id="location" aria-labelledby="locationHeading">
-      <div>
-        <p class="eyebrow light">03 &middot; Visit us</p>
-        <h2 id="locationHeading">Meet us in<br />Bukit Gado-gado.</h2>
+    <!-- Area & Ruang -->
+    <section class="section-band space-section" id="ruang" aria-labelledby="spaceHeading">
+      <div class="page-container">
+        <div class="section-head-row">
+          <h2 id="spaceHeading">Pilih Sudut Favoritmu</h2>
+          <div class="carousel-controls">
+            <button type="button" class="icon-circle" id="spacePrev" aria-label="Geser ke kiri">&larr;</button>
+            <button type="button" class="icon-circle" id="spaceNext" aria-label="Geser ke kanan">&rarr;</button>
+          </div>
+        </div>
+        <div class="space-track" id="spaceTrack"></div>
       </div>
-      <div class="location-details">
-        <p id="footerAddress">Jl. Siti Nurbaya, Kel. Bukit Gado-gado, Kec. Padang Selatan, Kota Padang</p>
-        <a id="footerMapsLink" href="https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang" target="_blank" rel="noopener noreferrer">Open in Google Maps &nearr;</a>
+    </section>
+
+    <!-- Menu & Paket -->
+    <section class="section-band menu-section" id="menu" aria-labelledby="menuHeading">
+      <div class="page-container">
+        <div class="section-head-row menu-head-row">
+          <h2 id="menuHeading">Menu &amp; Paket</h2>
+          <label class="search-field">
+            <span class="sr-only">Cari menu</span>
+            <input id="menuSearch" type="search" placeholder="Cari menu atau paket..." />
+          </label>
+        </div>
+
+        <div class="menu-sheet">
+          <div class="menu-tabs" id="menuCategoryTabs" role="tablist" aria-label="Kategori menu"></div>
+          <div class="menu-list" id="menuList">
+            <div class="state-box">Memuat katalog menu...</div>
+          </div>
+
+          <!-- Bar Alergen & Diet -->
+          <div class="allergen-drawer">
+            <button type="button" class="allergen-toggle" id="allergenToggle" aria-expanded="false" aria-controls="allergenPanel">
+              <span>Daftar Alergen &amp; Catatan Diet</span>
+              <span id="allergenToggleLabel">Tampilkan</span>
+            </button>
+            <div class="allergen-panel" id="allergenPanel" hidden>
+              <div class="allergen-columns">
+                <div>
+                  <h3>Catatan Diet</h3>
+                  <div class="legend-grid">
+                    <span><kbd>HL</kbd> Halal</span>
+                    <span><kbd>VE</kbd> Vegetarian</span>
+                    <span><kbd>VG</kbd> Vegan</span>
+                    <span><kbd>DF</kbd> Bebas Susu</span>
+                    <span><kbd>GF</kbd> Bebas Gluten</span>
+                    <span><kbd>LF</kbd> Rendah Lemak</span>
+                  </div>
+                </div>
+                <div>
+                  <h3>Kode Alergen</h3>
+                  <div class="legend-grid">
+                    <span><kbd>D</kbd> Susu (Dairy)</span>
+                    <span><kbd>E</kbd> Telur</span>
+                    <span><kbd>G</kbd> Gluten / Gandum</span>
+                    <span><kbd>P</kbd> Kacang Tanah</span>
+                    <span><kbd>TN</kbd> Kacang Pohon</span>
+                    <span><kbd>SF</kbd> Kerang / Udang</span>
+                    <span><kbd>F</kbd> Ikan</span>
+                    <span><kbd>S</kbd> Kedelai</span>
+                  </div>
+                </div>
+              </div>
+              <p class="allergen-note">Sebelum memesan atau melakukan reservasi, mohon informasikan kepada staf kami jika Anda memiliki alergi makanan atau kebutuhan diet khusus.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lokasi -->
+    <section class="location-band" id="lokasi" aria-labelledby="locationHeading">
+      <div class="page-container location-grid">
+        <h2 id="locationHeading">Bertemu di Bukit Gado-gado.</h2>
+        <div class="location-details">
+          <p id="footerAddress">Jl. Siti Nurbaya, Kel. Bukit Gado-gado, Kec. Padang Selatan, Kota Padang</p>
+          <p id="footerHours">Senin–Jumat: 11:00 - 22:00 WIB | Sabtu–Minggu: 11:00 - 23:00 WIB</p>
+          <a id="footerMapsLink" class="btn btn-outline-light" href="https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang" target="_blank" rel="noopener noreferrer">Buka di Google Maps</a>
+        </div>
       </div>
     </section>
   </main>
 
+  <!-- Footer Pelanggan (Tanpa link admin) -->
   <footer class="site-footer">
-    <span>D'Fanara Coffee Shop &amp; Resto</span>
-    <div>
-      <a id="waFooterBtn" href="https://wa.me/62811661597" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-      <a href="admin.html">Admin</a>
+    <div class="page-container footer-inner">
+      <span>D'Fanara Coffee Shop &amp; Resto</span>
+      <a id="waFooterBtn" href="https://wa.me/62811661597" target="_blank" rel="noopener noreferrer">WhatsApp Admin</a>
     </div>
   </footer>
 
+  <!-- Modal Reservasi 3 Langkah -->
   <div class="reservation-modal" id="reservationModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reservationTitle">
     <div class="modal-backdrop" data-close-reservation></div>
     <div class="modal-panel">
       <button type="button" class="modal-close" data-close-reservation aria-label="Tutup reservasi">&times;</button>
+
       <div id="reservationFlow">
-        <div class="modal-progress">
-          <span id="progressLabel">1 / 4</span>
-          <div><i id="progressBar"></i></div>
-        </div>
-        <h2 id="reservationTitle">Pilih area Anda</h2>
-        <p class="modal-lead" id="reservationLead">Di lantai mana Anda ingin menikmati D'Fanara?</p>
+        <ol class="stepper" aria-label="Tahap reservasi">
+          <li class="active" data-indicator="1"><span>1</span> Jadwal &amp; Meja</li>
+          <li data-indicator="2"><span>2</span> Data Pemesan</li>
+          <li data-indicator="3"><span>3</span> Konfirmasi</li>
+        </ol>
 
+        <h2 id="reservationTitle">Pilih jadwal &amp; meja</h2>
+        <p class="modal-feedback" id="reservationFeedback" role="alert"></p>
+
+        <!-- Langkah 1: Jadwal & Denah Meja -->
         <div class="wizard-step active" data-step="1">
-          <div class="area-options" id="areaOptions"></div>
-        </div>
+          <div class="schedule-bar schedule-bar-2">
+            <label>
+              <span>Area</span>
+              <select id="resAreaSelect" class="modal-input">
+                <option value="Level 1">Level 1</option>
+                <option value="Level 2">Level 2</option>
+                <option value="Level 3">Level 3</option>
+                <option value="Level 4">Level 4</option>
+                <option value="Level 5">Level 5</option>
+                <option value="Meeting Room">Meeting Room</option>
+              </select>
+            </label>
+            <label>
+              <span>Jumlah Tamu</span>
+              <select id="resPartySelect" class="modal-input">
+                <option value="2">2 orang</option>
+                <option value="4">4 orang</option>
+                <option value="6">6 orang</option>
+                <option value="8">8 orang</option>
+                <option value="10">10 orang</option>
+                <option value="12">12 orang</option>
+                <option value="15">15 orang</option>
+                <option value="20">20 orang</option>
+                <option value="25">25 orang</option>
+                <option value="30">30 orang</option>
+              </select>
+            </label>
+          </div>
 
-        <div class="wizard-step" data-step="2">
-          <div class="party-grid" id="partyGrid"></div>
-        </div>
+          <div class="step-block">
+            <span class="field-label">Pilih Tanggal</span>
+            <input id="resDateInput" type="hidden" />
+            <div class="calendar-card" id="customCalendar" aria-label="Kalender pilih tanggal">
+              <div class="calendar-head">
+                <button type="button" class="cal-nav-btn" id="calPrevBtn" aria-label="Bulan sebelumnya">&lsaquo;</button>
+                <strong class="cal-month-label" id="calMonthLabel">Januari 2027</strong>
+                <button type="button" class="cal-nav-btn" id="calNextBtn" aria-label="Bulan berikutnya">&rsaquo;</button>
+              </div>
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span>M</span><span>S</span><span>S</span><span>R</span><span>K</span><span>J</span><span>S</span>
+              </div>
+              <div class="calendar-grid" id="calDaysGrid"></div>
+            </div>
+          </div>
 
-        <div class="wizard-step" data-step="3">
-          <div class="calendar-shell">
-            <div class="calendar-head">
-              <button type="button" id="calendarPrev" aria-label="Bulan sebelumnya">&larr;</button>
-              <strong id="calendarMonth"></strong>
-              <button type="button" id="calendarNext" aria-label="Bulan berikutnya">&rarr;</button>
+          <div class="step-block">
+            <span class="field-label">Slot Waktu (WIB)</span>
+            <div class="time-grid" id="timeSlots">
+              <div class="state-inline">Pilih tanggal untuk melihat slot waktu.</div>
             </div>
-            <div class="calendar-weekdays" aria-hidden="true">
-              <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+          </div>
+
+          <div class="step-block">
+            <div class="floorplan-head">
+              <span class="field-label">Pilih Meja dari Denah</span>
+              <div class="legend-inline">
+                <span><i class="swatch available"></i> Tersedia</span>
+                <span><i class="swatch selected"></i> Dipilih</span>
+                <span><i class="swatch booked"></i> Terisi</span>
+                <span><i class="swatch maintenance"></i> Perbaikan</span>
+              </div>
             </div>
-            <div class="calendar-grid" id="calendarGrid"></div>
+            <div class="floorplan-grid" id="floorplanGrid">
+              <div class="state-inline">Pilih slot waktu untuk memuat ketersediaan meja.</div>
+            </div>
+            <p class="selected-table-info" id="selectedTableInfo">Belum ada meja dipilih (sistem akan memilihkan meja kosong otomatis jika dilewati).</p>
           </div>
         </div>
 
-        <div class="wizard-step" data-step="4">
-          <div class="final-grid">
-            <div>
-              <label class="field-label" for="reservationName">Nama pemesan</label>
-              <input class="modal-input" id="reservationName" type="text" autocomplete="name" placeholder="Nama lengkap" />
-              <label class="field-label" for="reservationPhone">Nomor WhatsApp</label>
-              <input class="modal-input" id="reservationPhone" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" />
-              <label class="field-label" for="reservationNote">Catatan / alergi</label>
-              <textarea class="modal-input" id="reservationNote" rows="2" placeholder="Opsional"></textarea>
-            </div>
-            <div>
-              <span class="field-label">Slot waktu</span>
-              <div class="time-grid" id="timeSlots"></div>
-              <div class="availability-summary" id="availabilitySummary">Memuat ketersediaan...</div>
-            </div>
+        <!-- Langkah 2: Data Pemesan -->
+        <div class="wizard-step" data-step="2">
+          <div class="booking-summary-banner" id="bookingSummaryBanner"></div>
+          <div class="form-stack">
+            <label class="field-label" for="reservationName">Nama Lengkap</label>
+            <input class="modal-input" id="reservationName" type="text" autocomplete="name" placeholder="Nama lengkap pemesan" />
+
+            <label class="field-label" for="reservationPhone">Nomor WhatsApp</label>
+            <input class="modal-input" id="reservationPhone" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" />
+
+            <label class="field-label" for="reservationNote">Catatan atau Alergi (Opsional)</label>
+            <textarea class="modal-input" id="reservationNote" rows="3" placeholder="Contoh: alergi kacang, permintaan kursi anak"></textarea>
           </div>
         </div>
 
         <div class="wizard-actions">
-          <button type="button" class="wizard-back" id="wizardBack">Kembali</button>
-          <button type="button" class="wizard-next" id="wizardNext">Lanjut</button>
+          <button type="button" class="btn btn-secondary" id="wizardBack">Kembali</button>
+          <button type="button" class="btn btn-primary" id="wizardNext">Lanjut</button>
         </div>
       </div>
+
+      <!-- Langkah 3: Tiket Booking Digital -->
       <div class="booking-ticket" id="bookingTicket" aria-live="polite"></div>
     </div>
   </div>

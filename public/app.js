@@ -1,18 +1,32 @@
+const nowInit = new Date();
 const state = {
+  calYear: nowInit.getFullYear(),
+  calMonth: nowInit.getMonth(),
   config: {
     wa_number: "62811661597",
-    maps_url: "https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang"
+    maps_url: "https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang",
+    no_show_tolerance_min: 15
   },
   menu: [],
   category: "Semua",
   step: 1,
-  area: "",
+  area: "Level 1",
   party: 2,
   date: "",
   time: "",
+  table: "",
   pickedMenu: "",
-  calendarDate: new Date()
+  availableTables: []
 };
+
+const AREAS = [
+  { name: "Level 1", text: "Area lantai dasar dekat kasir & bar", capacity: "10 meja", image: "images/area-level-1.webp" },
+  { name: "Level 2", text: "Area santai & meja beton", capacity: "11 meja", image: "images/area-level-2.webp" },
+  { name: "Level 3", text: "Area makan bertingkat", capacity: "9 meja", image: "images/area-level-3.webp" },
+  { name: "Level 4", text: "Ruang kumpul luas indoor/semi-outdoor", capacity: "23 meja", image: "images/area-level-4.webp" },
+  { name: "Level 5", text: "Area pemandangan lepas & lounge", capacity: "18 meja", image: "images/area-level-5.webp" },
+  { name: "Meeting Room", text: "Ruang VIP privat ber-AC", capacity: "10–30 orang", image: "images/area-meeting-room.webp" }
+];
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -37,77 +51,115 @@ function localDateString(date) {
   return `${y}-${m}-${d}`;
 }
 
+function formatReadableDate(dateStr) {
+  if (!dateStr) return "-";
+  const date = new Date(`${dateStr}T12:00:00`);
+  return new Intl.DateTimeFormat("id-ID", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  }).format(date);
+}
+
+function formatWaDisplay(number) {
+  const digits = String(number || "").replace(/[^0-9]/g, "");
+  if (digits.startsWith("62")) return "0" + digits.slice(2);
+  return digits;
+}
+
 async function loadConfig() {
   try {
     const res = await fetch("/api/config");
     const json = await res.json();
     if (!json.ok) return;
-    state.config = json;
-    document.getElementById("alamatText").textContent = json.alamat;
-    document.getElementById("footerAddress").textContent = json.alamat;
-    document.getElementById("jamText").textContent = json.jam_operasional;
-    document.getElementById("mapsLink").href = json.maps_url;
-    document.getElementById("footerMapsLink").href = json.maps_url;
-    document.getElementById("waFooterBtn").href =
-      `https://wa.me/${json.wa_number}?text=${encodeURIComponent("Halo Admin D'Fanara, saya ingin bertanya seputar reservasi.")}`;
-  } catch (error) {
-    console.warn("Konfigurasi tidak dapat dimuat:", error);
+    state.config = { ...state.config, ...json };
+
+    const alamat = json.alamat;
+    const jam = json.jam_operasional;
+    const mapsUrl = json.maps_url || state.config.maps_url;
+    const waNumber = json.wa_number || state.config.wa_number;
+    const waText = encodeURIComponent("Halo Admin D'Fanara, saya ingin bertanya seputar reservasi.");
+    const waHref = `https://wa.me/${waNumber}?text=${waText}`;
+
+    ["alamatText", "overviewAddress", "footerAddress"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && alamat) el.textContent = alamat;
+    });
+
+    const jamText = document.getElementById("jamText");
+    const footerHours = document.getElementById("footerHours");
+    const overviewHours = document.getElementById("overviewHours");
+    if (jamText && jam) jamText.textContent = jam;
+    if (footerHours && jam) footerHours.textContent = jam;
+    if (overviewHours && jam) overviewHours.textContent = jam.replace(" | ", "\n");
+
+    const toleranceText = document.getElementById("toleranceText");
+    if (toleranceText) {
+      toleranceText.textContent = `Toleransi keterlambatan reservasi: ${state.config.no_show_tolerance_min} menit dari jam kehadiran.`;
+    }
+
+    ["mapsLink", "footerMapsLink"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.href = mapsUrl;
+    });
+
+    ["waHeroBtn", "waFooterBtn"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.href = waHref;
+    });
+
+    const waOverview = document.getElementById("waOverviewLink");
+    if (waOverview) {
+      waOverview.href = waHref;
+      waOverview.textContent = formatWaDisplay(waNumber);
+    }
+  } catch (err) {
+    console.warn("Konfigurasi tidak dapat dimuat:", err);
   }
 }
 
-function setupDrawer() {
+function setupHeaderAndDrawer() {
+  const header = document.getElementById("siteHeader");
   const drawer = document.getElementById("drawer");
   const scrim = document.getElementById("drawerScrim");
-  const open = document.getElementById("openDrawer");
-  const close = document.getElementById("closeDrawer");
+  const openBtn = document.getElementById("openDrawer");
+  const closeBtn = document.getElementById("closeDrawer");
+
+  function syncHeader() {
+    header.classList.toggle("scrolled", window.scrollY > 40);
+  }
+  syncHeader();
+  window.addEventListener("scroll", syncHeader, { passive: true });
 
   function setDrawer(opened) {
     drawer.classList.toggle("open", opened);
     scrim.classList.toggle("open", opened);
     drawer.setAttribute("aria-hidden", String(!opened));
-    open.setAttribute("aria-expanded", String(opened));
+    openBtn.setAttribute("aria-expanded", String(opened));
   }
 
-  open.addEventListener("click", () => setDrawer(true));
-  close.addEventListener("click", () => setDrawer(false));
+  openBtn.addEventListener("click", () => setDrawer(true));
+  closeBtn.addEventListener("click", () => setDrawer(false));
   scrim.addEventListener("click", () => setDrawer(false));
-  drawer.querySelectorAll("a[href^='#']").forEach((link) => {
-    link.addEventListener("click", () => setDrawer(false));
+  drawer.querySelectorAll("a[href^='#'], [data-open-reservation]").forEach((el) => {
+    el.addEventListener("click", () => setDrawer(false));
   });
 }
 
-function setupSideDots() {
-  const dots = [...document.querySelectorAll(".side-dots a")];
-  const sections = dots
-    .map((dot) => document.querySelector(dot.getAttribute("href")))
-    .filter(Boolean);
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      dots.forEach((dot) => {
-        dot.classList.toggle("active", dot.getAttribute("href") === `#${entry.target.id}`);
-      });
-    });
-  }, { rootMargin: "-40% 0px -55%", threshold: 0 });
-
-  sections.forEach((section) => observer.observe(section));
-}
-
 function setupSpaceCarousel() {
-  const areas = [
-    { name: "Level 1", text: "Ground floor dining", capacity: "10 meja" },
-    { name: "Level 2", text: "Cafe seating & concrete tables", capacity: "11 meja" },
-    { name: "Level 3", text: "Elevated dining room", capacity: "9 meja" },
-    { name: "Level 4", text: "Spacious indoor gathering", capacity: "23 meja" },
-    { name: "Level 5", text: "View-side dining & lounge", capacity: "18 meja" },
-    { name: "Meeting Room", text: "Indoor VIP room", capacity: "10-30 orang" }
-  ];
   const track = document.getElementById("spaceTrack");
-  track.innerHTML = areas.map((area, index) => `
+  track.innerHTML = AREAS.map((area) => `
     <article class="space-card" data-area="${escapeHtml(area.name)}">
-      <div class="space-card-art area-${index + 1}">
-        <span>${String(index + 1).padStart(2, "0")}</span>
+      <div class="space-card-media">
+        <img
+          src="${escapeHtml(area.image)}"
+          alt="${escapeHtml(area.name)} D'Fanara"
+          width="800"
+          height="600"
+          loading="lazy"
+          onerror="this.style.display='none'"
+        />
       </div>
       <div class="space-card-info">
         <h3>${escapeHtml(area.name)}</h3>
@@ -118,13 +170,31 @@ function setupSpaceCarousel() {
   `).join("");
 
   document.getElementById("spacePrev").addEventListener("click", () => {
-    track.scrollBy({ left: -280, behavior: "smooth" });
+    track.scrollBy({ left: -300, behavior: "smooth" });
   });
   document.getElementById("spaceNext").addEventListener("click", () => {
-    track.scrollBy({ left: 280, behavior: "smooth" });
+    track.scrollBy({ left: 300, behavior: "smooth" });
   });
   track.querySelectorAll(".space-card").forEach((card) => {
     card.addEventListener("click", () => openReservation(card.dataset.area));
+  });
+}
+
+function setupAllergenDrawer() {
+  const toggle = document.getElementById("allergenToggle");
+  const panel = document.getElementById("allergenPanel");
+  const label = document.getElementById("allergenToggleLabel");
+  toggle.addEventListener("click", () => {
+    const isHidden = panel.hasAttribute("hidden");
+    if (isHidden) {
+      panel.removeAttribute("hidden");
+      toggle.setAttribute("aria-expanded", "true");
+      label.textContent = "Sembunyikan";
+    } else {
+      panel.setAttribute("hidden", "");
+      toggle.setAttribute("aria-expanded", "false");
+      label.textContent = "Tampilkan";
+    }
   });
 }
 
@@ -134,25 +204,49 @@ async function loadMenu() {
     const res = await fetch("/api/menu");
     const json = await res.json();
     if (!json.ok) throw new Error(json.message || "Menu tidak tersedia");
-    state.menu = json.data;
+    state.menu = json.data || [];
     renderCategories();
     renderMenu();
-  } catch (error) {
-    list.innerHTML = '<div class="loading-state">Gagal memuat menu. Silakan muat ulang halaman.</div>';
+  } catch (err) {
+    list.innerHTML = '<div class="state-box">Gagal memuat katalog menu. Silakan muat ulang halaman.</div>';
   }
 }
 
 function renderCategories() {
   const tabs = document.getElementById("menuCategoryTabs");
-  const prioritized = ["Aneka Menu Pilihan", "Paket Nasi", "Paket Nasi dan Minuman", "Makanan Ringan", "Coffee", "Non Coffee", "Tea & Premium Tea", "Meeting Room", "Lunch - Dinner Package"];
+  const prioritized = [
+    "Aneka Menu Pilihan",
+    "Paket Nasi",
+    "Paket Nasi dan Minuman",
+    "A La Carte",
+    "Makanan Ringan",
+    "Dessert",
+    "Coffee",
+    "Non Coffee",
+    "Tea & Premium Tea",
+    "Meeting Room",
+    "Lunch - Dinner Package",
+    "Event Package"
+  ];
   const present = [...new Set(state.menu.map((item) => item.kategori))];
-  const categories = ["Semua", ...prioritized.filter((category) => present.includes(category)), ...present.filter((category) => !prioritized.includes(category))];
+  const categories = [
+    "Semua",
+    ...prioritized.filter((c) => present.includes(c)),
+    ...present.filter((c) => !prioritized.includes(c))
+  ];
   tabs.innerHTML = categories.map((category) => `
-    <button type="button" role="tab" aria-selected="${category === state.category}" class="${category === state.category ? "active" : ""}" data-category="${escapeHtml(category)}">${escapeHtml(category)}</button>
+    <button
+      type="button"
+      role="tab"
+      aria-selected="${category === state.category}"
+      class="menu-tab ${category === state.category ? "active" : ""}"
+      data-category="${escapeHtml(category)}"
+    >${escapeHtml(category)}</button>
   `).join("");
-  tabs.querySelectorAll("button").forEach((button) => {
-    button.addEventListener("click", () => {
-      state.category = button.dataset.category;
+
+  tabs.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.category = btn.dataset.category;
       renderCategories();
       renderMenu();
     });
@@ -162,77 +256,234 @@ function renderCategories() {
 function renderMenu() {
   const keyword = document.getElementById("menuSearch").value.trim().toLowerCase();
   const items = state.menu.filter((item) => {
-    const categoryMatches = state.category === "Semua" || item.kategori === state.category;
+    const matchCategory = state.category === "Semua" || item.kategori === state.category;
     const haystack = `${item.nama} ${item.kategori} ${item.deskripsi || ""}`.toLowerCase();
-    return categoryMatches && (!keyword || haystack.includes(keyword));
+    return matchCategory && (!keyword || haystack.includes(keyword));
   });
+
   const list = document.getElementById("menuList");
   if (!items.length) {
-    list.innerHTML = '<div class="loading-state">Tidak ada menu yang cocok.</div>';
+    list.innerHTML = '<div class="state-box">Tidak ada menu yang cocok dengan pencarian Anda.</div>';
     return;
   }
-  list.innerHTML = items.map((item) => `
-    <article class="menu-card">
-      <div class="menu-card-number">${escapeHtml(item.id).toUpperCase()}</div>
-      <div>
-        <p class="menu-category">${escapeHtml(item.kategori)}</p>
-        <h3>${escapeHtml(item.nama)}</h3>
-        ${item.deskripsi ? `<p class="menu-description">${escapeHtml(item.deskripsi)}</p>` : '<p class="menu-description">Konfirmasi komposisi dan bahan utama kepada staf kami.</p>'}
-        ${item.alergen?.length ? `<div class="allergen-badge">Alergen: ${escapeHtml(item.alergen.join(", "))}</div>` : '<div class="allergen-badge neutral">Alergen: konfirmasi admin</div>'}
-      </div>
-      <div class="menu-card-bottom">
-        <strong>${rupiah(item.harga)}${item.satuan ? ` / ${escapeHtml(item.satuan)}` : ""}</strong>
-        <button type="button" data-pick-menu="${escapeHtml(item.nama)}">Pilih</button>
-      </div>
-    </article>
-  `).join("");
-  list.querySelectorAll("[data-pick-menu]").forEach((button) => {
-    button.addEventListener("click", () => openReservation("", button.dataset.pickMenu));
+
+  list.innerHTML = items.map((item) => {
+    const allergenMarkup = Array.isArray(item.alergen) && item.alergen.length
+      ? item.alergen.map((code) => `<kbd class="allergen-chip">${escapeHtml(code)}</kbd>`).join("")
+      : '<span class="allergen-chip neutral">Alergen: konfirmasi staf</span>';
+
+    return `
+      <article class="menu-row">
+        <div class="menu-row-info">
+          <h3>${escapeHtml(item.nama)}</h3>
+          <p class="menu-row-desc">${escapeHtml(item.deskripsi || "Konfirmasi komposisi bahan utama kepada staf kami.")}</p>
+          <div class="menu-row-meta">
+            <span class="menu-cat-label">${escapeHtml(item.kategori)}</span>
+            ${allergenMarkup}
+          </div>
+        </div>
+        <div class="menu-row-action">
+          <strong>${rupiah(item.harga)}${item.satuan ? ` / ${escapeHtml(item.satuan)}` : ""}</strong>
+          <button type="button" class="btn-pick" data-pick-menu="${escapeHtml(item.nama)}">Pilih</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  list.querySelectorAll("[data-pick-menu]").forEach((btn) => {
+    btn.addEventListener("click", () => openReservation("", btn.dataset.pickMenu));
+  });
+}
+
+const MONTH_NAMES_ID = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+];
+
+function renderCalendar() {
+  const monthLabel = document.getElementById("calMonthLabel");
+  const grid = document.getElementById("calDaysGrid");
+  const prevBtn = document.getElementById("calPrevBtn");
+  const dateInput = document.getElementById("resDateInput");
+  if (!monthLabel || !grid) return;
+
+  const today = new Date();
+  const todayStr = localDateString(today);
+  const firstDay = new Date(state.calYear, state.calMonth, 1);
+  const startWeekday = firstDay.getDay(); // 0 = Minggu
+  const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+  const daysInPrevMonth = new Date(state.calYear, state.calMonth, 0).getDate();
+
+  monthLabel.textContent = `${MONTH_NAMES_ID[state.calMonth]} ${state.calYear}`;
+
+  // Sembunyikan/nonaktifkan panah kiri jika sudah di bulan sekarang
+  const isCurrentMonth =
+    state.calYear === today.getFullYear() && state.calMonth === today.getMonth();
+  prevBtn.style.visibility = isCurrentMonth ? "hidden" : "visible";
+
+  const cells = [];
+
+  // Sisa tanggal bulan sebelumnya
+  for (let i = startWeekday - 1; i >= 0; i--) {
+    const dayNum = daysInPrevMonth - i;
+    cells.push(`<span class="cal-day outside" aria-hidden="true">${dayNum}</span>`);
+  }
+
+  // Tanggal bulan aktif
+  for (let d = 1; d <= daysInMonth; d++) {
+    const cellDate = new Date(state.calYear, state.calMonth, d);
+    const dateStr = localDateString(cellDate);
+    const isPast = dateStr < todayStr;
+    const isSelected = dateStr === state.date;
+    const classes = [
+      "cal-day",
+      isSelected ? "selected" : "",
+      isPast ? "disabled" : ""
+    ].filter(Boolean).join(" ");
+
+    cells.push(`
+      <button
+        type="button"
+        class="${classes}"
+        data-date="${dateStr}"
+        ${isPast ? "disabled" : ""}
+        aria-pressed="${isSelected}"
+      >${d}</button>
+    `);
+  }
+
+  // Awal tanggal bulan berikutnya (lengkapi baris terakhir agar rapi 7 kolom)
+  const totalCells = startWeekday + daysInMonth;
+  const remainder = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+  for (let i = 1; i <= remainder; i++) {
+    cells.push(`<span class="cal-day outside" aria-hidden="true">${i}</span>`);
+  }
+
+  grid.innerHTML = cells.join("");
+
+  grid.querySelectorAll(".cal-day[data-date]:not([disabled])").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.date = btn.dataset.date;
+      if (dateInput) dateInput.value = state.date;
+      state.table = "";
+      state.time = "";
+      renderCalendar();
+      loadTimeSummary();
+    });
   });
 }
 
 function setupReservationModal() {
-  document.querySelectorAll("[data-open-reservation]").forEach((button) => {
-    button.addEventListener("click", (event) => {
-      event.preventDefault();
+  document.querySelectorAll("[data-open-reservation]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
       openReservation();
     });
   });
-  document.querySelectorAll("[data-close-reservation]").forEach((button) => {
-    button.addEventListener("click", closeReservation);
+  document.querySelectorAll("[data-close-reservation]").forEach((btn) => {
+    btn.addEventListener("click", closeReservation);
   });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeReservation();
+  });
+
+  document.getElementById("menuSearch").addEventListener("input", renderMenu);
   document.getElementById("wizardBack").addEventListener("click", previousStep);
   document.getElementById("wizardNext").addEventListener("click", nextStep);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeReservation();
-  });
-  document.getElementById("menuSearch").addEventListener("input", renderMenu);
 
-  renderAreaOptions();
-  renderPartyOptions();
-  setupCalendar();
+  const areaSelect = document.getElementById("resAreaSelect");
+  const partySelect = document.getElementById("resPartySelect");
+
+  areaSelect.addEventListener("change", () => {
+    state.area = areaSelect.value;
+    state.table = "";
+    state.time = "";
+    checkMeetingRoomHint();
+    loadTimeSummary();
+  });
+
+  partySelect.addEventListener("change", () => {
+    state.party = Number(partySelect.value);
+    state.table = "";
+    checkMeetingRoomHint();
+    loadTimeSummary();
+  });
+
+  document.getElementById("calPrevBtn").addEventListener("click", () => {
+    state.calMonth -= 1;
+    if (state.calMonth < 0) {
+      state.calMonth = 11;
+      state.calYear -= 1;
+    }
+    renderCalendar();
+  });
+
+  document.getElementById("calNextBtn").addEventListener("click", () => {
+    state.calMonth += 1;
+    if (state.calMonth > 11) {
+      state.calMonth = 0;
+      state.calYear += 1;
+    }
+    renderCalendar();
+  });
+}
+
+function checkMeetingRoomHint() {
+  if (state.area === "Meeting Room" && state.party < 10) {
+    showFeedback("Catatan: Meeting Room VIP direkomendasikan untuk 10–30 orang.");
+  } else {
+    clearFeedback();
+  }
+}
+
+function showFeedback(message) {
+  const el = document.getElementById("reservationFeedback");
+  el.textContent = message;
+  el.classList.add("show");
+}
+
+function clearFeedback() {
+  const el = document.getElementById("reservationFeedback");
+  el.textContent = "";
+  el.classList.remove("show");
 }
 
 function openReservation(area = "", pickedMenu = "") {
+  const todayStr = localDateString(new Date());
   state.step = 1;
-  state.area = area || "";
+  state.area = area || "Level 1";
+  state.party = state.area === "Meeting Room" ? 10 : 2;
+  state.date = state.date && state.date >= todayStr ? state.date : todayStr;
   state.time = "";
-  state.date = "";
+  state.table = "";
   state.pickedMenu = pickedMenu || "";
-  document.getElementById("bookingTicket").className = "booking-ticket";
-  document.getElementById("bookingTicket").innerHTML = "";
+
+  document.getElementById("resAreaSelect").value = state.area;
+  document.getElementById("resPartySelect").value = String(state.party);
+
+  const dateInput = document.getElementById("resDateInput");
+  dateInput.value = state.date;
+  const [y, m] = state.date.split("-").map(Number);
+  state.calYear = y;
+  state.calMonth = m - 1;
+  renderCalendar();
+
+  const noteInput = document.getElementById("reservationNote");
+  if (noteInput) noteInput.dataset.pickedMenu = state.pickedMenu;
+
   document.getElementById("reservationFlow").style.display = "";
-  document.body.classList.add("modal-open");
+  const ticket = document.getElementById("bookingTicket");
+  ticket.className = "booking-ticket";
+  ticket.innerHTML = "";
+  clearFeedback();
+
   const modal = document.getElementById("reservationModal");
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
-  if (pickedMenu) {
-    document.getElementById("reservationNote").dataset.pickedMenu = pickedMenu;
-  }
-  if (area) state.step = 2;
-  renderAreaOptions();
-  renderWizard();
-  document.querySelector(".modal-close").focus();
+  document.body.classList.add("modal-open");
+
+  renderStep();
+  loadTimeSummary();
 }
 
 function closeReservation() {
@@ -242,228 +493,216 @@ function closeReservation() {
   document.body.classList.remove("modal-open");
 }
 
-function renderAreaOptions() {
-  const areas = ["Level 1", "Level 2", "Level 3", "Level 4", "Level 5", "Meeting Room"];
-  document.getElementById("areaOptions").innerHTML = areas.map((area, index) => `
-    <button type="button" class="area-option ${state.area === area ? "selected" : ""}" data-area="${escapeHtml(area)}">
-      <span>${String(index + 1).padStart(2, "0")}</span>
-      <strong>${escapeHtml(area)}</strong>
-      <i aria-hidden="true">&rarr;</i>
-    </button>
-  `).join("");
-  document.querySelectorAll(".area-option").forEach((button) => {
-    button.addEventListener("click", () => {
-      state.area = button.dataset.area;
-      renderAreaOptions();
-    });
+function renderStep() {
+  const titles = {
+    1: "Pilih jadwal & meja",
+    2: "Lengkapi data pemesan",
+    3: "Tiket reservasi"
+  };
+  document.getElementById("reservationTitle").textContent = titles[state.step] || "";
+  document.querySelectorAll(".wizard-step").forEach((el) => {
+    el.classList.toggle("active", Number(el.dataset.step) === state.step);
   });
-}
-
-function renderPartyOptions() {
-  const sizes = [2, 4, 6, 8, 10, 12, 15, 20, 25, 30];
-  document.getElementById("partyGrid").innerHTML = sizes.map((size) => `
-    <button type="button" class="party-option ${state.party === size ? "selected" : ""}" data-party="${size}">
-      <strong>${size}</strong>
-      <span>orang</span>
-    </button>
-  `).join("");
-  document.querySelectorAll(".party-option").forEach((button) => {
-    button.addEventListener("click", () => {
-      state.party = Number(button.dataset.party);
-      renderPartyOptions();
-    });
+  document.querySelectorAll(".stepper li").forEach((li) => {
+    const idx = Number(li.dataset.indicator);
+    li.classList.toggle("active", idx === state.step);
+    li.classList.toggle("done", idx < state.step);
   });
-}
 
-function setupCalendar() {
-  const today = new Date();
-  state.calendarDate = new Date(today.getFullYear(), today.getMonth(), 1);
-  document.getElementById("calendarPrev").addEventListener("click", () => {
-    const firstNextMonth = new Date(state.calendarDate.getFullYear(), state.calendarDate.getMonth() - 1, 1);
-    if (firstNextMonth >= new Date(today.getFullYear(), today.getMonth(), 1)) {
-      state.calendarDate = firstNextMonth;
-      renderCalendar();
-    }
-  });
-  document.getElementById("calendarNext").addEventListener("click", () => {
-    state.calendarDate = new Date(state.calendarDate.getFullYear(), state.calendarDate.getMonth() + 1, 1);
-    renderCalendar();
-  });
-  renderCalendar();
-}
+  const backBtn = document.getElementById("wizardBack");
+  const nextBtn = document.getElementById("wizardNext");
+  backBtn.style.visibility = state.step === 1 ? "hidden" : "visible";
+  nextBtn.textContent = state.step === 2 ? "Konfirmasi Reservasi" : "Lanjut";
 
-function renderCalendar() {
-  const calendar = document.getElementById("calendarGrid");
-  const monthLabel = document.getElementById("calendarMonth");
-  const year = state.calendarDate.getFullYear();
-  const month = state.calendarDate.getMonth();
-  monthLabel.textContent = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(state.calendarDate);
-
-  const firstDay = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  let html = "";
-  for (let i = 0; i < firstDay; i++) html += '<span class="calendar-empty"></span>';
-  for (let day = 1; day <= daysInMonth; day++) {
-    const date = new Date(year, month, day);
-    const dateString = localDateString(date);
-    const disabled = date < today;
-    html += `<button type="button" class="calendar-day ${state.date === dateString ? "selected" : ""}" data-date="${dateString}" ${disabled ? "disabled" : ""}>${day}</button>`;
+  if (state.step === 2) {
+    const mejaLabel = state.table ? `Meja ${state.table}` : `Meja otomatis di ${state.area}`;
+    document.getElementById("bookingSummaryBanner").innerHTML = `
+      <strong>${escapeHtml(mejaLabel)}</strong> &middot; ${state.party} orang &middot;
+      ${escapeHtml(formatReadableDate(state.date))} pukul ${escapeHtml(state.time)} WIB
+    `;
   }
-  calendar.innerHTML = html;
-  calendar.querySelectorAll(".calendar-day").forEach((button) => {
-    button.addEventListener("click", () => {
-      state.date = button.dataset.date;
-      renderCalendar();
-      renderTimeSlots();
-    });
-  });
-  const prevDisabled = year === today.getFullYear() && month === today.getMonth();
-  document.getElementById("calendarPrev").disabled = prevDisabled;
 }
 
-function renderWizard() {
-  const titles = ["Pilih area Anda", "Berapa orang?", "Pilih tanggal", "Konfirmasi kunjungan"];
-  const leads = [
-    "Di lantai mana Anda ingin menikmati D'Fanara?",
-    "Ukuran rombongan menentukan meja yang kami alokasikan.",
-    "Tanggal kunjungan akan dicek dengan kapasitas meja.",
-    "Pilih waktu, lengkapi data, lalu buat tiket digital."
-  ];
-  document.getElementById("reservationTitle").textContent = titles[state.step - 1];
-  document.getElementById("reservationLead").textContent = leads[state.step - 1];
-  document.getElementById("progressLabel").textContent = `${state.step} / 4`;
-  document.getElementById("progressBar").style.width = `${state.step * 25}%`;
-  document.querySelectorAll(".wizard-step").forEach((step) => {
-    step.classList.toggle("active", Number(step.dataset.step) === state.step);
-  });
-  document.getElementById("wizardBack").style.visibility = state.step === 1 ? "hidden" : "visible";
-  document.getElementById("wizardNext").textContent = state.step === 4 ? "Buat Reservasi" : "Lanjut";
-  if (state.step === 3) renderCalendar();
-  if (state.step === 4) renderTimeSlots();
+async function loadTimeSummary() {
+  const slotsContainer = document.getElementById("timeSlots");
+  const floorContainer = document.getElementById("floorplanGrid");
+  const tableInfo = document.getElementById("selectedTableInfo");
+
+  if (!state.date) {
+    slotsContainer.innerHTML = '<div class="state-inline">Pilih tanggal terlebih dahulu.</div>';
+    return;
+  }
+
+  slotsContainer.innerHTML = '<div class="state-inline">Memuat slot waktu...</div>';
+  floorContainer.innerHTML = '<div class="state-inline">Pilih slot waktu untuk memuat ketersediaan meja.</div>';
+  tableInfo.textContent = "Belum ada meja dipilih (sistem akan memilihkan meja kosong otomatis jika dilewati).";
+
+  try {
+    const params = new URLSearchParams({
+      tanggal: state.date,
+      level_area: state.area,
+      party: String(state.party)
+    });
+    const res = await fetch(`/api/tables/availability/summary?${params}`);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.message || "Gagal memuat slot waktu.");
+
+    const now = new Date();
+    const todayStr = localDateString(now);
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+    slotsContainer.innerHTML = json.data.map((slot) => {
+      const [h, m] = slot.jam.split(":").map(Number);
+      const passed = state.date === todayStr && h * 60 + m <= nowMinutes;
+      const disabled = passed || slot.tersedia === 0;
+      const subText = passed ? "Lewat" : slot.tersedia === 0 ? "Penuh" : `${slot.tersedia} meja`;
+      return `
+        <button
+          type="button"
+          class="time-option ${state.time === slot.jam ? "selected" : ""}"
+          data-time="${escapeHtml(slot.jam)}"
+          ${disabled ? "disabled" : ""}
+        >
+          <strong>${escapeHtml(slot.jam)}</strong>
+          <span>${subText}</span>
+        </button>
+      `;
+    }).join("");
+
+    slotsContainer.querySelectorAll(".time-option:not([disabled])").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.time = btn.dataset.time;
+        state.table = "";
+        slotsContainer.querySelectorAll(".time-option").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        clearFeedback();
+        loadFloorplan();
+      });
+    });
+  } catch (err) {
+    slotsContainer.innerHTML = '<div class="state-inline">Gagal memuat slot waktu. Silakan coba lagi.</div>';
+  }
+}
+
+async function loadFloorplan() {
+  const grid = document.getElementById("floorplanGrid");
+  const info = document.getElementById("selectedTableInfo");
+  if (!state.date || !state.time) return;
+
+  grid.innerHTML = '<div class="state-inline">Memuat denah meja...</div>';
+  try {
+    const params = new URLSearchParams({
+      tanggal: state.date,
+      jam: state.time,
+      level_area: state.area
+    });
+    const res = await fetch(`/api/tables/availability?${params}`);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.message || "Gagal memuat denah meja.");
+
+    state.availableTables = json.data || [];
+    if (!state.availableTables.length) {
+      grid.innerHTML = '<div class="state-inline">Tidak ada data meja di area ini.</div>';
+      return;
+    }
+
+    grid.innerHTML = state.availableTables.map((t) => {
+      const isMaintenance = t.status_kondisi === "Perbaikan";
+      const isBooked = t.tersedia === 0 && !isMaintenance;
+      const isTooSmall = t.kapasitas_maksimal < state.party;
+      const disabled = isMaintenance || isBooked || isTooSmall;
+
+      let statusClass = "available";
+      let statusLabel = `${t.kapasitas_maksimal} kursi`;
+      if (isMaintenance) {
+        statusClass = "maintenance";
+        statusLabel = "Perbaikan";
+      } else if (isBooked) {
+        statusClass = "booked";
+        statusLabel = "Terisi";
+      } else if (isTooSmall) {
+        statusClass = "too-small";
+        statusLabel = `Maks. ${t.kapasitas_maksimal}`;
+      }
+      if (state.table === t.nomor_meja) statusClass = "selected";
+
+      return `
+        <button
+          type="button"
+          class="table-seat ${statusClass}"
+          data-table="${escapeHtml(t.nomor_meja)}"
+          ${disabled ? "disabled" : ""}
+        >
+          <strong>${escapeHtml(t.nomor_meja)}</strong>
+          <span>${escapeHtml(statusLabel)}</span>
+        </button>
+      `;
+    }).join("");
+
+    grid.querySelectorAll(".table-seat:not([disabled])").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chosen = btn.dataset.table;
+        state.table = state.table === chosen ? "" : chosen;
+        grid.querySelectorAll(".table-seat").forEach((b) => {
+          b.classList.toggle("selected", b.dataset.table === state.table);
+        });
+        info.textContent = state.table
+          ? `Meja dipilih: ${state.table} (${state.area}).`
+          : "Belum ada meja dipilih (sistem akan memilihkan meja kosong otomatis jika dilewati).";
+      });
+    });
+  } catch (err) {
+    grid.innerHTML = '<div class="state-inline">Gagal memuat denah meja. Silakan coba lagi.</div>';
+  }
 }
 
 function previousStep() {
   if (state.step > 1) {
     state.step--;
-    renderWizard();
+    clearFeedback();
+    renderStep();
   }
 }
 
 function nextStep() {
-  if (state.step === 1 && !state.area) {
-    showModalMessage("Pilih satu area atau lantai terlebih dahulu.");
-    return;
-  }
-  if (state.step === 3 && !state.date) {
-    showModalMessage("Pilih tanggal kunjungan terlebih dahulu.");
-    return;
-  }
-  if (state.step < 4) {
-    state.step++;
-    renderWizard();
+  if (state.step === 1) {
+    if (!state.date) {
+      showFeedback("Pilih tanggal kunjungan terlebih dahulu.");
+      return;
+    }
+    if (!state.time) {
+      showFeedback("Pilih slot waktu yang masih tersedia.");
+      return;
+    }
+    clearFeedback();
+    state.step = 2;
+    renderStep();
     return;
   }
   submitReservation();
-}
-
-function showModalMessage(message) {
-  const lead = document.getElementById("reservationLead");
-  lead.textContent = message;
-  lead.classList.add("modal-error");
-  setTimeout(() => {
-    lead.textContent = ["Di lantai mana Anda ingin menikmati D'Fanara?", "Ukuran rombongan menentukan meja yang kami alokasikan.", "Tanggal kunjungan akan dicek dengan kapasitas meja.", "Pilih waktu, lengkapi data, lalu buat tiket digital."][state.step - 1];
-    lead.classList.remove("modal-error");
-  }, 2200);
-}
-
-async function renderTimeSlots() {
-  if (!state.date) return;
-  const container = document.getElementById("timeSlots");
-  const summary = document.getElementById("availabilitySummary");
-  const date = new Date(`${state.date}T12:00:00`);
-  const weekend = date.getDay() === 0 || date.getDay() === 6;
-  const closingHour = weekend ? 23 : 22;
-  const slots = [];
-  for (let hour = 11; hour <= closingHour - 1; hour++) {
-    slots.push(`${String(hour).padStart(2, "0")}:00`);
-    slots.push(`${String(hour).padStart(2, "0")}:30`);
-  }
-
-  const now = new Date();
-  const todayString = localDateString(now);
-  container.innerHTML = slots.map((slot) => {
-    const [hour, minute] = slot.split(":").map(Number);
-    const passed = state.date === todayString &&
-      (hour * 60 + minute <= now.getHours() * 60 + now.getMinutes());
-    return `<button type="button" class="time-option ${state.time === slot ? "selected" : ""}" data-time="${slot}" ${passed ? "disabled" : ""}>${slot}<span>${passed ? "Lewat" : "Memeriksa"}</span></button>`;
-  }).join("");
-
-  const checks = slots.map(async (slot) => {
-    const button = container.querySelector(`[data-time="${slot}"]`);
-    if (!button || button.disabled) return;
-    try {
-      const params = new URLSearchParams({
-        tanggal: state.date,
-        jam: slot,
-        level_area: state.area
-      });
-      const res = await fetch(`/api/tables/availability?${params}`);
-      const json = await res.json();
-      const available = json.ok
-        ? json.data.filter((table) => table.tersedia === 1 && table.kapasitas_maksimal >= state.party)
-        : [];
-      if (!available.length) {
-        button.disabled = true;
-        button.classList.add("full");
-        button.querySelector("span").textContent = "Full";
-      } else {
-        button.querySelector("span").textContent = `${available.length} meja`;
-        button.addEventListener("click", () => {
-          state.time = slot;
-          container.querySelectorAll(".time-option").forEach((item) => item.classList.remove("selected"));
-          button.classList.add("selected");
-          summary.textContent = `${available.length} meja tersedia untuk ${state.party} orang pada ${slot} WIB.`;
-          summary.className = "availability-summary available";
-        });
-      }
-    } catch (error) {
-      button.querySelector("span").textContent = "Cek ulang";
-    }
-  });
-
-  await Promise.all(checks);
-  if (!state.time) {
-    summary.textContent = weekend
-      ? "Jam operasional akhir pekan: 11:00 - 23:00 WIB."
-      : "Jam operasional hari kerja: 11:00 - 22:00 WIB.";
-  }
 }
 
 async function submitReservation() {
   const name = document.getElementById("reservationName").value.trim();
   const phone = document.getElementById("reservationPhone").value.trim();
   const noteInput = document.getElementById("reservationNote");
+
   if (name.length < 2) {
-    showModalMessage("Masukkan nama pemesan minimal 2 karakter.");
+    showFeedback("Masukkan nama lengkap minimal 2 karakter.");
     return;
   }
-  if (!/^0?\d{9,13}$/.test(phone.replace(/[^0-9]/g, ""))) {
-    showModalMessage("Masukkan nomor WhatsApp yang valid.");
-    return;
-  }
-  if (!state.time) {
-    showModalMessage("Pilih slot waktu yang masih tersedia.");
+  if (!/^0?\d{9,14}$/.test(phone.replace(/[^0-9]/g, ""))) {
+    showFeedback("Masukkan nomor WhatsApp yang valid.");
     return;
   }
 
-  const button = document.getElementById("wizardNext");
-  button.disabled = true;
-  button.textContent = "Memproses...";
+  const nextBtn = document.getElementById("wizardNext");
+  nextBtn.disabled = true;
+  nextBtn.textContent = "Memproses...";
+
   const noteParts = [];
-  if (noteInput.dataset.pickedMenu) noteParts.push(`Pilihan menu: ${noteInput.dataset.pickedMenu}`);
-  if (noteInput.value.trim()) noteParts.push(noteInput.value.trim());
+  if (noteInput?.dataset.pickedMenu) noteParts.push(`Pilihan menu: ${noteInput.dataset.pickedMenu}`);
+  if (noteInput?.value.trim()) noteParts.push(noteInput.value.trim());
 
   const payload = {
     nama: name,
@@ -472,7 +711,7 @@ async function submitReservation() {
     jam_kehadiran: state.time,
     jumlah_tamu: state.party,
     level_area: state.area,
-    nomor_meja: "",
+    nomor_meja: state.table || "",
     paket_pilihan: state.pickedMenu || "-",
     catatan: noteParts.join(" | ")
   };
@@ -485,47 +724,56 @@ async function submitReservation() {
     });
     const json = await res.json();
     if (!res.ok || !json.ok) {
-      showModalMessage(json.message || "Reservasi gagal diproses.");
-      await renderTimeSlots();
+      showFeedback(json.message || "Reservasi gagal diproses.");
+      if (res.status === 409) {
+        state.step = 1;
+        state.table = "";
+        renderStep();
+        loadTimeSummary();
+      }
       return;
     }
+    clearFeedback();
     renderBookingTicket(json.data);
-  } catch (error) {
-    showModalMessage("Tidak dapat terhubung ke server.");
+  } catch (err) {
+    showFeedback("Tidak dapat terhubung ke server.");
   } finally {
-    button.disabled = false;
-    button.textContent = "Buat Reservasi";
+    nextBtn.disabled = false;
+    nextBtn.textContent = state.step === 2 ? "Konfirmasi Reservasi" : "Lanjut";
   }
 }
 
 function renderBookingTicket(data) {
+  state.step = 3;
   document.getElementById("reservationFlow").style.display = "none";
   const ticket = document.getElementById("bookingTicket");
   const waText = encodeURIComponent(
-    `Halo Admin D'Fanara, saya sudah membuat reservasi.\nKode: ${data.kode_reservasi}\nNama: ${data.nama}\nMeja: ${data.level_area} (${data.nomor_meja})\nJadwal: ${data.tanggal_kunjungan} pukul ${data.jam_kehadiran} WIB`
+    `Halo Admin D'Fanara, saya ingin konfirmasi reservasi ${data.kode_reservasi} atas nama ${data.nama} (${data.tanggal_kunjungan} pukul ${data.jam_kehadiran} WIB, ${data.level_area} - ${data.nomor_meja}).`
   );
   ticket.className = "booking-ticket open";
   ticket.innerHTML = `
-    <p class="ticket-kicker">Reservation confirmed</p>
+    <p class="ticket-status">Reservasi Berhasil Dicatat</p>
     <h2>${escapeHtml(data.kode_reservasi)}</h2>
     <div class="ticket-rule"></div>
-    <div class="ticket-details">
-      <div><span>Guest</span><strong>${escapeHtml(data.nama)}</strong></div>
-      <div><span>Party</span><strong>${data.jumlah_tamu} orang</strong></div>
-      <div><span>Table</span><strong>${escapeHtml(data.level_area)} &middot; ${escapeHtml(data.nomor_meja)}</strong></div>
-      <div><span>Arrival</span><strong>${escapeHtml(data.tanggal_kunjungan)} &middot; ${escapeHtml(data.jam_kehadiran)} WIB</strong></div>
-    </div>
+    <dl class="ticket-details">
+      <div><dt>Nama</dt><dd>${escapeHtml(data.nama)}</dd></div>
+      <div><dt>Jumlah Tamu</dt><dd>${escapeHtml(data.jumlah_tamu)} orang</dd></div>
+      <div><dt>Area &amp; Meja</dt><dd>${escapeHtml(data.level_area)} &middot; ${escapeHtml(data.nomor_meja)}</dd></div>
+      <div><dt>Jadwal</dt><dd>${escapeHtml(formatReadableDate(data.tanggal_kunjungan))} &middot; ${escapeHtml(data.jam_kehadiran)} WIB</dd></div>
+      <div><dt>Status</dt><dd>${escapeHtml(data.status_reservasi)} &middot; ${escapeHtml(data.status_pembayaran || "Belum Bayar")}</dd></div>
+    </dl>
+    <p class="ticket-note">Mohon hadir maksimal ${state.config.no_show_tolerance_min} menit dari jam reservasi. Jika ada kendala atau perubahan jadwal, silakan hubungi admin melalui WhatsApp.</p>
     <div class="ticket-actions">
-      <a href="https://wa.me/${state.config.wa_number}?text=${waText}" target="_blank" rel="noopener noreferrer">Konfirmasi WhatsApp</a>
-      <a href="${escapeHtml(state.config.maps_url)}" target="_blank" rel="noopener noreferrer">Petunjuk Arah</a>
+      <a class="btn btn-primary" href="https://wa.me/${escapeHtml(state.config.wa_number)}?text=${waText}" target="_blank" rel="noopener noreferrer">Konfirmasi WhatsApp</a>
+      <a class="btn btn-secondary" href="${escapeHtml(state.config.maps_url)}" target="_blank" rel="noopener noreferrer">Petunjuk Arah</a>
     </div>
   `;
 }
 
 async function initialize() {
-  setupDrawer();
-  setupSideDots();
+  setupHeaderAndDrawer();
   setupSpaceCarousel();
+  setupAllergenDrawer();
   setupReservationModal();
   await loadConfig();
   await loadMenu();

@@ -296,5 +296,6 @@ const menuCatalog = [
 
 module.exports = menuCatalog.map((item) => ({
   ...item,
-  gambar_url: item.gambar_url || `/images/menu/${item.id}.jpg`
+  alergen: Array.isArray(item.alergen) ? item.alergen : [],
+  gambar_url: item.gambar_url || `/images/menu/${item.id}.webp`
 }));

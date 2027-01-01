@@ -13,6 +13,7 @@ const Maps_URL =
   process.env.Maps_URL ||
   "https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang";
 const ADMIN_PIN = String(process.env.ADMIN_PIN || "1650").trim();
+const NO_SHOW_TOLERANCE_MIN = Number(process.env.NO_SHOW_TOLERANCE_MIN || 15);
 
 // Middleware pengecekan PIN Admin
 function requireAdminPin(req, res, next) {
@@ -39,7 +40,8 @@ app.get("/api/config", (req, res) => {
     wa_number: Dfanara_Whatsapp,
     maps_url: Maps_URL,
     alamat: "Jl. Siti Nurbaya, Kel. Bukit Gado-gado, Kec. Padang Selatan, Kota Padang",
-    jam_operasional: "Senin–Jumat: 11:00 - 22:00 WIB | Sabtu–Minggu: 11:00 - 23:00 WIB"
+    jam_operasional: "Senin–Jumat: 11:00 - 22:00 WIB | Sabtu–Minggu: 11:00 - 23:00 WIB",
+    no_show_tolerance_min: NO_SHOW_TOLERANCE_MIN
   });
 });
 
@@ -50,7 +52,8 @@ app.get("/api/menu", (req, res) => {
   let items = menuCatalog.map((item) => ({
     ...item,
     kategori: item.kategori || "Lainnya",
-    gambar_url: item.gambar_url || "/images/menu/default-menu.jpg"
+    alergen: Array.isArray(item.alergen) ? item.alergen : [],
+    gambar_url: item.gambar_url || "/images/menu/default-menu.webp"
   }));
 
   if (kategori && kategori !== "Semua") {
@@ -75,8 +78,8 @@ app.get("/api/menu", (req, res) => {
   res.json({ ok: true, data: items });
 });
 
-// Daftar meja (dipakai Dashboard Admin)
-app.get("/api/tables", async (req, res) => {
+// Daftar meja (khusus Dashboard Admin)
+app.get("/api/tables", requireAdminPin, async (req, res) => {
   try {
     const tables = await allQuery(
       "SELECT * FROM meja ORDER BY level_area ASC, nomor_meja ASC"
@@ -87,7 +90,7 @@ app.get("/api/tables", async (req, res) => {
   }
 });
 
-// Daftar meja
+// Ketersediaan meja detail per tanggal & jam
 app.get("/api/tables/availability", async (req, res) => {
   const { tanggal, jam, level_area } = req.query;
   if (!tanggal || !jam) {
@@ -136,7 +139,76 @@ app.get("/api/tables/availability", async (req, res) => {
   }
 });
 
-// Endpoint utama POST /api/chat (kompatibel dengan arsitektur SRS v2.0)
+// Ringkasan slot waktu (1x request untuk seluruh slot di tanggal terpilih)
+app.get("/api/tables/availability/summary", async (req, res) => {
+  const { tanggal, level_area, party } = req.query;
+  const partySize = Math.max(1, Number(party) || 1);
+
+  if (!tanggal) {
+    return res.status(400).json({
+      ok: false,
+      message: "Parameter tanggal wajib diisi."
+    });
+  }
+
+  try {
+    const dateObj = new Date(`${tanggal}T12:00:00`);
+    const weekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
+    const closingHour = weekend ? 23 : 22;
+
+    const slots = [];
+    for (let hour = 11; hour <= closingHour - 1; hour++) {
+      slots.push(`${String(hour).padStart(2, "0")}:00`);
+      slots.push(`${String(hour).padStart(2, "0")}:30`);
+    }
+
+    const params = [partySize];
+    let areaClause = "";
+    if (level_area && level_area !== "Semua Area") {
+      areaClause = "AND m.level_area = ?";
+      params.push(level_area);
+    }
+
+    const tables = await allQuery(
+      `
+      SELECT m.nomor_meja, m.level_area, m.kapasitas_maksimal
+      FROM meja m
+      WHERE m.status_kondisi != 'Perbaikan'
+        AND m.kapasitas_maksimal >= ?
+        ${areaClause}
+      `,
+      params
+    );
+
+    const bookings = await allQuery(
+      `
+      SELECT nomor_meja, jam_kehadiran
+      FROM reservasi
+      WHERE tanggal_kunjungan = ?
+        AND status_reservasi IN ('Pending', 'Dikonfirmasi')
+      `,
+      [tanggal]
+    );
+
+    const bookedBySlot = bookings.reduce((acc, row) => {
+      if (!acc[row.jam_kehadiran]) acc[row.jam_kehadiran] = new Set();
+      acc[row.jam_kehadiran].add(row.nomor_meja);
+      return acc;
+    }, {});
+
+    const data = slots.map((jam) => {
+      const taken = bookedBySlot[jam] || new Set();
+      const tersediaCount = tables.filter((t) => !taken.has(t.nomor_meja)).length;
+      return { jam, tersedia: tersediaCount };
+    });
+
+    res.json({ ok: true, data });
+  } catch (err) {
+    res.status(500).json({ ok: false, message: "Gagal memuat ringkasan slot waktu." });
+  }
+});
+
+// Endpoint utama POST /api/chat
 app.post("/api/chat", async (req, res) => {
   try {
     const { action, payload } = req.body || {};
@@ -153,7 +225,8 @@ app.post("/api/chat", async (req, res) => {
         data: {
           alamat: "Jl. Siti Nurbaya, Kel. Bukit Gado-gado, Kec. Padang Selatan, Kota Padang",
           maps_url: Maps_URL,
-          jam_operasional: "Senin–Jumat: 11:00 - 22:00 WIB | Sabtu–Minggu: 11:00 - 23:00 WIB"
+          jam_operasional: "Senin–Jumat: 11:00 - 22:00 WIB | Sabtu–Minggu: 11:00 - 23:00 WIB",
+          no_show_tolerance_min: NO_SHOW_TOLERANCE_MIN
         }
       });
     }
@@ -168,8 +241,9 @@ app.post("/api/admin/verify", requireAdminPin, (req, res) => {
   res.json({ ok: true, message: "Akses admin diterima." });
 });
 
-// Endpoint reservasi langsung
-app.get("/api/reservations", requireAdminPin, async (req, res) => {  try {
+// Endpoint reservasi langsung (Admin)
+app.get("/api/reservations", requireAdminPin, async (req, res) => {
+  try {
     const rows = await allQuery(`
       SELECT
         r.kode_reservasi,
@@ -183,6 +257,8 @@ app.get("/api/reservations", requireAdminPin, async (req, res) => {  try {
         r.paket_pilihan,
         r.catatan,
         r.status_reservasi,
+        r.status_pembayaran,
+        r.catatan_pembayaran,
         r.created_at
       FROM reservasi r
       JOIN pelanggan p ON r.id_pelanggan = p.id_pelanggan
@@ -204,7 +280,8 @@ app.post("/api/reservations", async (req, res) => {
   }
 });
 
-app.patch("/api/reservations/:code/status", requireAdminPin, async (req, res) => {  const allowed = ["Pending", "Dikonfirmasi", "Selesai", "Dibatalkan"];
+app.patch("/api/reservations/:code/status", requireAdminPin, async (req, res) => {
+  const allowed = ["Pending", "Dikonfirmasi", "Selesai", "Dibatalkan"];
   const { status_reservasi } = req.body || {};
   if (!allowed.includes(status_reservasi)) {
     return res.status(400).json({ ok: false, message: "Status reservasi tidak valid." });
@@ -223,7 +300,30 @@ app.patch("/api/reservations/:code/status", requireAdminPin, async (req, res) =>
   }
 });
 
-app.patch("/api/tables/:nomorMeja/status", requireAdminPin, async (req, res) => {  const allowed = ["Tersedia", "Dipesan", "Terisi", "Perbaikan"];
+app.patch("/api/reservations/:code/payment", requireAdminPin, async (req, res) => {
+  const allowed = ["Belum Bayar", "DP", "Lunas"];
+  const { status_pembayaran, catatan_pembayaran = "" } = req.body || {};
+
+  if (!allowed.includes(status_pembayaran)) {
+    return res.status(400).json({ ok: false, message: "Status pembayaran tidak valid." });
+  }
+
+  try {
+    const result = await runQuery(
+      "UPDATE reservasi SET status_pembayaran = ?, catatan_pembayaran = ? WHERE kode_reservasi = ?",
+      [status_pembayaran, String(catatan_pembayaran).trim(), req.params.code]
+    );
+    if (result.changes === 0) {
+      return res.status(404).json({ ok: false, message: "Kode reservasi tidak ditemukan." });
+    }
+    res.json({ ok: true, message: "Status pembayaran diperbarui." });
+  } catch (err) {
+    res.status(500).json({ ok: false, message: "Gagal memperbarui status pembayaran." });
+  }
+});
+
+app.patch("/api/tables/:nomorMeja/status", requireAdminPin, async (req, res) => {
+  const allowed = ["Tersedia", "Dipesan", "Terisi", "Perbaikan"];
   const { status_kondisi } = req.body || {};
   if (!allowed.includes(status_kondisi)) {
     return res.status(400).json({ ok: false, message: "Status meja tidak valid." });

@@ -21,6 +21,13 @@ function normalizePhone(phone) {
   }
   return cleaned;
 }
+
+function formatMinutes(totalMinutes) {
+  const h = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
+  const m = String(totalMinutes % 60).padStart(2, "0");
+  return `${h}:${m}`;
+}
+
 // Helper fungsi zona Waktu (Now WIB)
 function getNowWIB() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -73,6 +80,7 @@ async function validateSchedule(tanggal, jam) {
     };
   }
 
+  // 3. Ambil jadwal operasional terlebih dahulu
   const hari = HARI_MAP[dateObj.getDay()];
   const jadwal = await getQuery(
     "SELECT * FROM operasional WHERE hari_operasional = ?",
@@ -83,10 +91,16 @@ async function validateSchedule(tanggal, jam) {
     return { valid: false, message: `Resto tutup pada hari ${hari}.` };
   }
 
-  if (jam < jadwal.jam_buka || jam > jadwal.jam_tutup) {
+  // 4. Cek batas jam buka dan slot terakhir (jam_tutup - 30 menit)
+  const [openHour, openMin] = String(jadwal.jam_buka || "11:00").split(":").map(Number);
+  const [closeHour, closeMin] = String(jadwal.jam_tutup || "22:00").split(":").map(Number);
+  const openMinutes = openHour * 60 + openMin;
+  const lastSlotMinutes = closeHour * 60 + closeMin - 30;
+
+  if (reqMinutes < openMinutes || reqMinutes > lastSlotMinutes) {
     return {
       valid: false,
-      message: `Jam operasional hari ${hari} adalah ${jadwal.jam_buka} - ${jadwal.jam_tutup} WIB.`
+      message: `Jam operasional hari ${hari} adalah ${jadwal.jam_buka} - ${jadwal.jam_tutup} WIB (slot terakhir ${formatMinutes(lastSlotMinutes)}).`
     };
   }
 
@@ -203,8 +217,8 @@ async function createReservation(payload) {
     await runQuery(
       `
       INSERT INTO reservasi
-        (kode_reservasi, id_pelanggan, nomor_meja, tanggal_kunjungan, jam_kehadiran, jumlah_tamu, paket_pilihan, catatan, status_reservasi)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pending')
+        (kode_reservasi, id_pelanggan, nomor_meja, tanggal_kunjungan, jam_kehadiran, jumlah_tamu, paket_pilihan, catatan, status_reservasi, status_pembayaran, catatan_pembayaran)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pending', 'Belum Bayar', '')
       `,
       [
         kodeReservasi,
@@ -233,7 +247,8 @@ async function createReservation(payload) {
         jam_kehadiran: jam,
         jumlah_tamu: jumlahTamu,
         paket_pilihan: paket,
-        status_reservasi: "Pending"
+        status_reservasi: "Pending",
+        status_pembayaran: "Belum Bayar"
       }
     };
   } catch (err) {
