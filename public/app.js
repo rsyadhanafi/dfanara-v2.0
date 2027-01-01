@@ -8,6 +8,7 @@ const state = {
     no_show_tolerance_min: 15
   },
   menu: [],
+  section: "menu",
   category: "Semua",
   step: 1,
   area: "Level 1",
@@ -27,6 +28,43 @@ const AREAS = [
   { name: "Level 5", text: "Area pemandangan lepas & lounge", capacity: "18 meja", image: "images/area-level-5.webp" },
   { name: "Meeting Room", text: "Ruang VIP privat ber-AC", capacity: "10–30 orang", image: "images/area-meeting-room.webp" }
 ];
+
+const Menu_Groups = {
+  "Aneka Menu Pilihan": "D'Fanara Signature",
+  "Paket Nasi": "Combo Meal",
+  "Paket Nasi dan Minuman": "Combo Meal",
+  "A La Carte": "A La Carte",
+  "Makanan Ringan": "Snack & Dessert",
+  "Dessert": "Snack & Dessert",
+  "Coffee": "Beverages",
+  "Non Coffee": "Beverages",
+  "Tea & Premium Tea": "Beverages",
+  "Soft Drink & Mocktails": "Beverages",
+  "Smoothies, Juice & Float": "Beverages",
+  "Air Mineral & Es Kristal": "Beverages"
+}
+
+const Package_Categories = [
+  "Meeting Room",
+  "Lunch - Dinner Package",
+  "Event Package"
+];
+
+function getItemSection(rawCategory) {
+  return Package_Categories.includes(rawCategory) ? "paket" : "menu";
+}
+
+function getDisplayGroup(rawCategory) {
+  if (Package_Categories.includes(rawCategory)) return rawCategory;
+  return Menu_Groups[rawCategory] || rawCategory;
+}
+
+function slugifyGroup(name) {
+  return String(name || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -170,10 +208,10 @@ function setupSpaceCarousel() {
   `).join("");
 
   document.getElementById("spacePrev").addEventListener("click", () => {
-    track.scrollBy({ left: -300, behavior: "smooth" });
+    track.scrollBy({ left: -304, behavior: "smooth" });
   });
   document.getElementById("spaceNext").addEventListener("click", () => {
-    track.scrollBy({ left: 300, behavior: "smooth" });
+    track.scrollBy({ left: 304, behavior: "smooth" });
   });
   track.querySelectorAll(".space-card").forEach((card) => {
     card.addEventListener("click", () => openReservation(card.dataset.area));
@@ -212,81 +250,171 @@ async function loadMenu() {
   }
 }
 
-function renderCategories() {
-  const tabs = document.getElementById("menuCategoryTabs");
-  const prioritized = [
-    "Aneka Menu Pilihan",
-    "Paket Nasi",
-    "Paket Nasi dan Minuman",
-    "A La Carte",
-    "Makanan Ringan",
-    "Dessert",
-    "Coffee",
-    "Non Coffee",
-    "Tea & Premium Tea",
-    "Meeting Room",
-    "Lunch - Dinner Package",
-    "Event Package"
-  ];
-  const present = [...new Set(state.menu.map((item) => item.kategori))];
-  const categories = [
-    "Semua",
-    ...prioritized.filter((c) => present.includes(c)),
-    ...present.filter((c) => !prioritized.includes(c))
-  ];
-  tabs.innerHTML = categories.map((category) => `
-    <button
-      type="button"
-      role="tab"
-      aria-selected="${category === state.category}"
-      class="menu-tab ${category === state.category ? "active" : ""}"
-      data-category="${escapeHtml(category)}"
-    >${escapeHtml(category)}</button>
-  `).join("");
-
-  tabs.querySelectorAll("button").forEach((btn) => {
+function setupSectionTabs() {
+  const buttons = document.querySelectorAll(".section-switch-btn");
+  buttons.forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.category = btn.dataset.category;
+      const nextSection = btn.dataset.section;
+      if (state.section === nextSection) return;
+      state.section = nextSection;
+      state.category = "Semua";
+
+      buttons.forEach((b) => {
+        const isActive = b.dataset.section === state.section;
+        b.classList.toggle("active", isActive);
+        b.setAttribute("aria-selected", String(isActive));
+      });
+
       renderCategories();
       renderMenu();
     });
   });
 }
 
+function setupSectionTabs() {
+  const buttons = document.querySelectorAll(".section-switch-btn");
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextSection = btn.dataset.section;
+      if (state.section === nextSection) return;
+      state.section = nextSection;
+      state.category = "";
+
+      buttons.forEach((b) => {
+        const isActive = b.dataset.section === state.section;
+        b.classList.toggle("active", isActive);
+        b.setAttribute("aria-selected", String(isActive));
+      });
+
+      const list = document.getElementById("menuList");
+      if (list) list.scrollTop = 0;
+
+      renderCategories();
+      renderMenu();
+    });
+  });
+}
+
+function getOrderedGroups(items) {
+  const prioritized =
+    state.section === "menu"
+      ? ["D'Fanara Signature", "Combo Meal", "A La Carte", "Snack & Dessert", "Beverages"]
+      : ["Meeting Room", "Lunch - Dinner Package", "Event Package"];
+
+  const present = [...new Set(items.map((item) => getDisplayGroup(item.kategori)))];
+  return [
+    ...prioritized.filter((g) => present.includes(g)),
+    ...present.filter((g) => !prioritized.includes(g))
+  ];
+}
+
+function renderCategories() {
+  const tabs = document.getElementById("menuCategoryTabs");
+  const sectionItems = state.menu.filter(
+    (item) => getItemSection(item.kategori) === state.section
+  );
+  const groups = getOrderedGroups(sectionItems);
+
+  if (!state.category || !groups.includes(state.category)) {
+    state.category = groups[0] || "";
+  }
+
+  tabs.innerHTML = groups.map((group) => `
+    <button
+      type="button"
+      role="tab"
+      aria-selected="${group === state.category}"
+      class="menu-tab ${group === state.category ? "active" : ""}"
+      data-group="${escapeHtml(group)}"
+    >${escapeHtml(group)}</button>
+  `).join("");
+
+  tabs.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const group = btn.dataset.group;
+      state.category = group;
+      tabs.querySelectorAll("button").forEach((b) => {
+        const isActive = b.dataset.group === group;
+        b.classList.toggle("active", isActive);
+        b.setAttribute("aria-selected", String(isActive));
+      });
+
+      const list = document.getElementById("menuList");
+      const target = document.getElementById(`menu-group-${slugifyGroup(group)}`);
+      if (!target || !list) return;
+
+      if (window.innerWidth <= 820) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        const targetTop =
+          target.getBoundingClientRect().top -
+          list.getBoundingClientRect().top +
+          list.scrollTop;
+        list.scrollTo({
+          top: Math.max(0, targetTop - 16),
+          behavior: "smooth"
+        });
+      }
+    });
+  });
+}
+
 function renderMenu() {
   const keyword = document.getElementById("menuSearch").value.trim().toLowerCase();
-  const items = state.menu.filter((item) => {
-    const matchCategory = state.category === "Semua" || item.kategori === state.category;
-    const haystack = `${item.nama} ${item.kategori} ${item.deskripsi || ""}`.toLowerCase();
-    return matchCategory && (!keyword || haystack.includes(keyword));
+  const filtered = state.menu.filter((item) => {
+    const matchSection = getItemSection(item.kategori) === state.section;
+    const displayGroup = getDisplayGroup(item.kategori);
+    const haystack = `${item.nama} ${item.kategori} ${displayGroup} ${item.deskripsi || ""}`.toLowerCase();
+    return matchSection && (!keyword || haystack.includes(keyword));
   });
 
   const list = document.getElementById("menuList");
-  if (!items.length) {
+  if (!filtered.length) {
     list.innerHTML = '<div class="state-box">Tidak ada menu yang cocok dengan pencarian Anda.</div>';
     return;
   }
 
-  list.innerHTML = items.map((item) => {
-    const allergenMarkup = Array.isArray(item.alergen) && item.alergen.length
-      ? item.alergen.map((code) => `<kbd class="allergen-chip">${escapeHtml(code)}</kbd>`).join("")
-      : '<span class="allergen-chip neutral">Alergen: konfirmasi staf</span>';
+  const groups = getOrderedGroups(filtered);
+  list.innerHTML = groups.map((group) => {
+    const groupItems = filtered.filter((item) => getDisplayGroup(item.kategori) === group);
+    const cards = groupItems.map((item) => {
+      const hasAllergen = Array.isArray(item.alergen) && item.alergen.length > 0;
+      const allergenMarkup = hasAllergen
+        ? item.alergen.map((code) => `<kbd class="allergen-chip">${escapeHtml(code)}</kbd>`).join("")
+        : '<span class="allergen-note-inline">&middot; Konfirmasi alergen ke staf</span>';
+      const descMarkup = item.deskripsi
+        ? `<p class="menu-item-desc">${escapeHtml(item.deskripsi)}</p>`
+        : "";
+      const subLabel =
+        item.kategori !== group
+          ? `<span class="menu-cat-label">${escapeHtml(item.kategori)}</span>`
+          : "";
+
+      return `
+        <article class="menu-item">
+          <div class="menu-item-head">
+            <div class="menu-item-title-wrap">
+              <h4>${escapeHtml(item.nama)}</h4>
+            </div>
+            <strong class="menu-item-price">${rupiah(item.harga)}${item.satuan ? ` / ${escapeHtml(item.satuan)}` : ""}</strong>
+          </div>
+          ${descMarkup}
+          <div class="menu-item-foot">
+            <div class="menu-row-meta">
+              ${subLabel}
+              ${allergenMarkup}
+            </div>
+            <button type="button" class="btn-pick" data-pick-menu="${escapeHtml(item.nama)}">Pilih</button>
+          </div>
+        </article>
+      `;
+    }).join("");
 
     return `
-      <article class="menu-row">
-        <div class="menu-row-info">
-          <h3>${escapeHtml(item.nama)}</h3>
-          <p class="menu-row-desc">${escapeHtml(item.deskripsi || "Konfirmasi komposisi bahan utama kepada staf kami.")}</p>
-          <div class="menu-row-meta">
-            <span class="menu-cat-label">${escapeHtml(item.kategori)}</span>
-            ${allergenMarkup}
-          </div>
-        </div>
-        <div class="menu-row-action">
-          <strong>${rupiah(item.harga)}${item.satuan ? ` / ${escapeHtml(item.satuan)}` : ""}</strong>
-          <button type="button" class="btn-pick" data-pick-menu="${escapeHtml(item.nama)}">Pilih</button>
-        </div>
-      </article>
+      <section class="menu-group-section" id="menu-group-${slugifyGroup(group)}">
+        <h3 class="menu-group-heading">${escapeHtml(group)}</h3>
+        <div class="menu-group-grid">${cards}</div>
+      </section>
     `;
   }).join("");
 
@@ -310,26 +438,23 @@ function renderCalendar() {
   const today = new Date();
   const todayStr = localDateString(today);
   const firstDay = new Date(state.calYear, state.calMonth, 1);
-  const startWeekday = firstDay.getDay(); // 0 = Minggu
+  const startWeekday = firstDay.getDay();
   const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
   const daysInPrevMonth = new Date(state.calYear, state.calMonth, 0).getDate();
 
   monthLabel.textContent = `${MONTH_NAMES_ID[state.calMonth]} ${state.calYear}`;
 
-  // Sembunyikan/nonaktifkan panah kiri jika sudah di bulan sekarang
   const isCurrentMonth =
     state.calYear === today.getFullYear() && state.calMonth === today.getMonth();
   prevBtn.style.visibility = isCurrentMonth ? "hidden" : "visible";
 
   const cells = [];
 
-  // Sisa tanggal bulan sebelumnya
   for (let i = startWeekday - 1; i >= 0; i--) {
     const dayNum = daysInPrevMonth - i;
     cells.push(`<span class="cal-day outside" aria-hidden="true">${dayNum}</span>`);
   }
 
-  // Tanggal bulan aktif
   for (let d = 1; d <= daysInMonth; d++) {
     const cellDate = new Date(state.calYear, state.calMonth, d);
     const dateStr = localDateString(cellDate);
@@ -352,7 +477,6 @@ function renderCalendar() {
     `);
   }
 
-  // Awal tanggal bulan berikutnya (lengkapi baris terakhir agar rapi 7 kolom)
   const totalCells = startWeekday + daysInMonth;
   const remainder = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
   for (let i = 1; i <= remainder; i++) {
@@ -770,10 +894,66 @@ function renderBookingTicket(data) {
   `;
 }
 
+function setupHeroCrossfade() {
+  const slides = Array.from(document.querySelectorAll(".hero-bg"));
+  if (slides.length <= 1) return;
+
+  // Hormati preferensi aksesibilitas jika user mematikan animasi
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const INTERVAL_MS = 6000;
+  let currentIndex = 0;
+  let timerId = null;
+  const brokenSet = new Set();
+
+  slides.forEach((img, index) => {
+    img.addEventListener("error", () => {
+      brokenSet.add(index);
+      if (index === currentIndex) nextSlide();
+    });
+  });
+
+  function nextSlide() {
+    if (brokenSet.size >= slides.length - 1) return;
+
+    let nextIndex = (currentIndex + 1) % slides.length;
+    let attempts = 0;
+    while (brokenSet.has(nextIndex) && attempts < slides.length) {
+      nextIndex = (nextIndex + 1) % slides.length;
+      attempts++;
+    }
+    if (nextIndex === currentIndex) return;
+
+    slides[currentIndex].classList.remove("is-active");
+    slides[nextIndex].classList.add("is-active");
+    currentIndex = nextIndex;
+  }
+
+  function start() {
+    if (timerId !== null) return;
+    timerId = window.setInterval(nextSlide, INTERVAL_MS);
+  }
+
+  function stop() {
+    if (timerId === null) return;
+    window.clearInterval(timerId);
+    timerId = null;
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+    else start();
+  });
+
+  start();
+}
+
 async function initialize() {
+  setupHeroCrossfade();
   setupHeaderAndDrawer();
   setupSpaceCarousel();
   setupAllergenDrawer();
+  setupSectionTabs();
   setupReservationModal();
   await loadConfig();
   await loadMenu();

@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="customer-page">
-  <!-- Drawer Navigasi -->
+
   <aside class="drawer" id="drawer" aria-hidden="true">
     <div class="drawer-head">
       <img src="images/dfanara-logo red.svg" alt="D'Fanara Coffee Shop & Resto" width="112" height="44" />
@@ -38,7 +38,7 @@
       <span>Menu</span>
     </button>
     <a class="header-logo" href="#beranda" aria-label="Kembali ke beranda">
-      <img src="images/dfanara-logo cream.svg" alt="D'Fanara Coffee Shop & Resto" width="72" height="36" />
+      <img src="images/dfanara-logo cream.svg" alt="D'Fanara Coffee Shop & Resto" width="86" height="48" />
     </a>
     <div class="header-actions">
       <a class="header-link hide-mobile" href="#lokasi">Lokasi</a>
@@ -49,15 +49,58 @@
   <main>
     <!-- Hero -->
     <section class="hero" id="beranda" aria-labelledby="heroHeading">
-      <img
-        src="images/hero-dfanara.webp"
-        alt="Suasana D'Fanara Coffee Shop & Resto di Bukit Gado-gado Padang"
-        class="hero-media"
-        width="1920"
-        height="1080"
-        fetchpriority="high"
-        onerror="this.style.display='none'"
-      />
+      <div class="hero-media" aria-hidden="true">
+        <img
+          src="images/hero-dfanara.webp"
+          alt="Suasana D'Fanara Coffee Shop &amp; Resto di Bukit Gado-gado Padang"
+          class="hero-bg is-active"
+          width="1920"
+          height="1080"
+          fetchpriority="high"
+          decoding="async"
+          onerror="this.style.display='none'"
+        />
+        <img
+          src="images/hero-dfanara (1).webp"
+          alt=""
+          class="hero-bg"
+          width="1920"
+          height="1080"
+          loading="lazy"
+          decoding="async"
+          onerror="this.style.display='none'"
+        />
+        <img
+          src="images/hero-dfanara (2).webp"
+          alt=""
+          class="hero-bg"
+          width="1920"
+          height="1080"
+          loading="lazy"
+          decoding="async"
+          onerror="this.style.display='none'"
+        />
+        <img
+          src="images/hero-dfanara (3).webp"
+          alt=""
+          class="hero-bg"
+          width="1920"
+          height="1080"
+          loading="lazy"
+          decoding="async"
+          onerror="this.style.display='none'"
+        />
+        <img
+          src="images/hero-dfanara (4).webp"
+          alt=""
+          class="hero-bg"
+          width="1920"
+          height="1080"
+          loading="lazy"
+          decoding="async"
+          onerror="this.style.display='none'"
+        />
+      </div>
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="hero-content">
         <h1 id="heroHeading">D'Fanara Coffee Shop &amp; Resto</h1>
@@ -79,7 +122,7 @@
       </div>
     </section>
 
-    <!-- Tentang / Overview -->
+    <!-- Overview -->
     <section class="section-band overview-section" id="tentang" aria-labelledby="overviewHeading">
       <div class="page-container">
         <div class="overview-top">
@@ -154,10 +197,34 @@
         </div>
 
         <div class="menu-sheet">
-          <div class="menu-tabs" id="menuCategoryTabs" role="tablist" aria-label="Kategori menu"></div>
-          <div class="menu-list" id="menuList">
-            <div class="state-box">Memuat katalog menu...</div>
-          </div>
+        <div class="menu-section-switch" role="tablist" aria-label="Pilih bagian">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="section-switch-btn active"
+            data-section="menu"
+          >
+            Menu
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="section-switch-btn"
+            data-section="paket"
+          >
+            Paket
+          </button>
+        </div>
+
+        <!-- Tab navigasi kategori (auto-scroll) -->
+        <div class="menu-tabs" id="menuCategoryTabs" role="tablist" aria-label="Kategori menu"></div>
+
+        <!-- Daftar menu grid 2 kolom -->
+        <div class="menu-list" id="menuList">
+          <div class="state-box">Memuat katalog menu...</div>
+        </div>
 
           <!-- Bar Alergen & Diet -->
           <div class="allergen-drawer">
@@ -198,27 +265,90 @@
         </div>
       </div>
     </section>
-
-    <!-- Lokasi -->
-    <section class="location-band" id="lokasi" aria-labelledby="locationHeading">
-      <div class="page-container location-grid">
-        <h2 id="locationHeading">Bertemu di Bukit Gado-gado.</h2>
-        <div class="location-details">
-          <p id="footerAddress">Jl. Siti Nurbaya, Kel. Bukit Gado-gado, Kec. Padang Selatan, Kota Padang</p>
-          <p id="footerHours">Senin–Jumat: 11:00 - 22:00 WIB | Sabtu–Minggu: 11:00 - 23:00 WIB</p>
-          <a id="footerMapsLink" class="btn btn-outline-light" href="https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang" target="_blank" rel="noopener noreferrer">Buka di Google Maps</a>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <!-- Footer Pelanggan (Tanpa link admin) -->
-  <footer class="site-footer">
-    <div class="page-container footer-inner">
-      <span>D'Fanara Coffee Shop &amp; Resto</span>
-      <a id="waFooterBtn" href="https://wa.me/62811661597" target="_blank" rel="noopener noreferrer">WhatsApp Admin</a>
+  <!-- Footer Pelanggan -->
+  <footer class="site-footer" id="lokasi" aria-labelledby="locationHeading">
+    <div class="page-container">
+      <!-- Baris Atas: Tagline & CTA Utama -->
+      <div class="footer-cta-row">
+        <div class="footer-cta-copy">
+          <h2 id="locationHeading">We Blend Coffee with Vitamin Sea.</h2>
+          <p id="footerAddress">Jl. Siti Nurbaya, Kel. Bukit Gado-gado, Kec. Padang Selatan, Kota Padang</p>
+        </div>
+        <div class="footer-cta-actions">
+          <button type="button" class="btn btn-footer-solid" data-open-reservation>Reservasi Meja</button>
+          <a
+            id="footerMapsLink"
+            class="btn btn-outline-light"
+            href="https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Google Maps
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-divider" aria-hidden="true"></div>
+
+      <!-- Baris Tengah: 4 Kolom Minimalis -->
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <img
+            src="images/dfanara-logo cream.svg"
+            alt="D'Fanara Coffee Shop & Resto"
+            width="112"
+            height="64"
+            loading="lazy"
+          />
+          <p>Destinasi kopi dan bersantap di perbukitan Bukit Gado-gado, Padang.</p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Jelajahi</h3>
+          <ul>
+            <li><a href="#beranda">Beranda</a></li>
+            <li><a href="#tentang">Tentang</a></li>
+            <li><a href="#ruang">Area &amp; Ruang</a></li>
+            <li><a href="#menu">Menu &amp; Paket</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Bantuan</h3>
+          <ul>
+            <li>
+              <a id="waFooterBtn" href="https://wa.me/62811661597" target="_blank" rel="noopener noreferrer">
+                WhatsApp Admin
+              </a>
+            </li>
+            <li>
+              <a href="https://www.instagram.com/dfanaracoffeeshop/" target="_blank" rel="noopener noreferrer">
+                Instagram
+              </a>
+            </li>
+            <li>
+              <a href="https://maps.google.com/?q=D'Fanara+Coffee+Shop+%26+Resto+Bukit+Gado-gado+Padang" target="_blank" rel="noopener noreferrer">
+                Petunjuk Arah
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Jam Buka</h3>
+          <p id="footerHours">Senin–Jumat: 11:00 - 22:00 WIB | Sabtu–Minggu: 11:00 - 23:00 WIB</p>
+        </div>
+      </div>
+
+    <!-- Baris Bawah: Copyright & Back to Top -->
+    <div class="footer-bottom">
+      <span>&copy; 2026 D'Fanara Coffee Shop &amp; Resto</span>
+      <a href="#beranda" class="footer-top-link">Kembali ke atas &uarr;</a>
     </div>
-  </footer>
+  </div>
+</footer>
 
   <!-- Modal Reservasi 3 Langkah -->
   <div class="reservation-modal" id="reservationModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reservationTitle">
