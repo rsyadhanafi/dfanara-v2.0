@@ -8,6 +8,7 @@ const db = new sqlite3.Database(dbPath, (err) => {
   }
 });
 
+db.run("PRAGMA foreign_keys = ON");
 db.run("PRAGMA busy_timeout = 5000");
 
 // Kapasitas meja D'Fanara Coffee Shop & Resto (71 meja + 1 Meeting Room)
@@ -112,8 +113,9 @@ function initDatabase() {
       CREATE TABLE IF NOT EXISTS meja (
         nomor_meja TEXT PRIMARY KEY,
         level_area TEXT NOT NULL,
-        kapasitas_maksimal INTEGER NOT NULL,
+        kapasitas_maksimal INTEGER NOT NULL CHECK (kapasitas_maksimal > 0),
         status_kondisi TEXT NOT NULL DEFAULT 'Tersedia'
+          CHECK (status_kondisi IN ('Tersedia', 'Dipesan', 'Terisi', 'Perbaikan'))
       )
     `);
 
@@ -133,19 +135,28 @@ function initDatabase() {
         nomor_meja TEXT NOT NULL,
         tanggal_kunjungan TEXT NOT NULL,
         jam_kehadiran TEXT NOT NULL,
-        jumlah_tamu INTEGER NOT NULL,
+        jumlah_tamu INTEGER NOT NULL CHECK (jumlah_tamu > 0),
         paket_pilihan TEXT DEFAULT '-',
         catatan TEXT DEFAULT '',
-        status_reservasi TEXT NOT NULL DEFAULT 'Pending',
-        status_pembayaran TEXT NOT NULL DEFAULT 'Belum Bayar',
+        status_reservasi TEXT NOT NULL DEFAULT 'Pending'
+          CHECK (status_reservasi IN ('Pending', 'Dikonfirmasi', 'Selesai', 'Dibatalkan')),
+        status_pembayaran TEXT NOT NULL DEFAULT 'Belum Bayar'
+          CHECK (status_pembayaran IN ('Belum Bayar', 'DP', 'Lunas')),
         catatan_pembayaran TEXT DEFAULT '',
         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (id_pelanggan) REFERENCES pelanggan(id_pelanggan),
+        FOREIGN KEY (id_pelanggan) REFERENCES pelanggan(id_pelanggan)
+          ON UPDATE CASCADE ON DELETE RESTRICT,
         FOREIGN KEY (nomor_meja) REFERENCES meja(nomor_meja)
+          ON UPDATE CASCADE ON DELETE RESTRICT
       )
     `);
 
-    // Kolom verifikasi pembayaran
+    db.run(`
+      CREATE INDEX IF NOT EXISTS idx_reservasi_slot
+        ON reservasi (tanggal_kunjungan, jam_kehadiran, nomor_meja, status_reservasi)
+    `);
+
+    // Kolom verifikasi pembayaran (kompatibilitas database lama)
     db.all("PRAGMA table_info(reservasi)", (err, cols) => {
       if (err || !Array.isArray(cols)) return;
       const names = cols.map((c) => c.name);
