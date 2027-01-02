@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Admin — D'Fanara Reservation System v2.0</title>
+  <meta name="theme-color" content="#7A0A0A" />
+  <title>Dashboard Admin — D'Fanara Coffee Shop &amp; Resto</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -56,8 +57,8 @@
             height="42"
           />
           <div>
-            <div class="brand-title">Dashboard Admin D'Fanara</div>
-            <div class="brand-sub">Pantau Reservasi, Pembayaran &amp; Status Meja</div>
+            <div class="brand-title">Operasional D'Fanara</div>
+            <div class="brand-sub" id="lastSyncText">Menunggu sinkronisasi...</div>
           </div>
         </div>
         <div class="topbar-actions">
@@ -71,77 +72,103 @@
     <main class="container">
       <div id="adminAlert" class="alert" role="alert"></div>
 
-      <section class="stats-grid" aria-label="Ringkasan operasional">
-        <div class="stat-card">
-          <div class="stat-label">Total Reservasi</div>
-          <div class="stat-value" id="statTotalRes">0</div>
-          <div class="stat-sub">Tercatat di SQLite</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Menunggu Verifikasi</div>
-          <div class="stat-value" id="statPendingRes">0</div>
-          <div class="stat-sub">Status Pending</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Dikonfirmasi</div>
-          <div class="stat-value" id="statConfirmedRes">0</div>
-          <div class="stat-sub">Siap datang</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Meja Tersedia</div>
-          <div class="stat-value" id="statAvailableTables">0 / 0</div>
-          <div class="stat-sub">Total unit meja &amp; ruang</div>
-        </div>
+      <!-- Strip Ringkasan Operasional (bisa diklik untuk filter cepat) -->
+      <section class="ops-summary-strip" aria-label="Ringkasan operasional cepat">
+        <button type="button" class="ops-summary-item" data-quick-status="Pending">
+          <span class="ops-summary-label">Perlu Verifikasi</span>
+          <strong class="ops-summary-value ops-accent" id="statPendingRes">0</strong>
+        </button>
+        <button type="button" class="ops-summary-item" data-quick-status="Dikonfirmasi">
+          <span class="ops-summary-label">Dikonfirmasi</span>
+          <strong class="ops-summary-value" id="statConfirmedRes">0</strong>
+        </button>
+        <button type="button" class="ops-summary-item" data-quick-date="today">
+          <span class="ops-summary-label">Jadwal Hari Ini</span>
+          <strong class="ops-summary-value" id="statTodayRes">0</strong>
+        </button>
+        <a href="#tablesSection" class="ops-summary-item">
+          <span class="ops-summary-label">Meja Tersedia</span>
+          <strong class="ops-summary-value" id="statAvailableTables">0 / 0</strong>
+        </a>
       </section>
 
+      <!-- Daftar Reservasi Masuk -->
       <section class="section" aria-labelledby="resHeading">
         <div class="section-header">
-          <h2 id="resHeading">Daftar Reservasi Masuk</h2>
-          <p id="resCount">Memuat data...</p>
+          <div>
+            <h2 id="resHeading">Daftar Reservasi Masuk</h2>
+            <p id="resCount">Memuat data...</p>
+          </div>
         </div>
 
-        <div class="admin-toolbar">
+        <!-- Toolbar bergaya Ancora: Search lebar + Filter Tanggal + Filter Status + Sort -->
+        <div class="admin-toolbar-stack">
           <label for="resSearch" class="sr-only">Cari reservasi</label>
-          <input id="resSearch" type="search" class="admin-search" placeholder="Cari kode booking, nama, atau nomor WA..." />
-          <div id="resStatusTabs" class="filter-tabs" role="tablist" aria-label="Filter status reservasi"></div>
+          <input
+            id="resSearch"
+            type="search"
+            class="admin-search admin-search-wide"
+            placeholder="Cari kode booking, nama pelanggan, nomor WA, atau paket..."
+          />
+
+          <div class="toolbar-controls-row">
+            <div class="toolbar-group">
+              <span class="toolbar-group-label">Tanggal</span>
+              <div id="resDateTabs" class="filter-tabs" role="tablist" aria-label="Filter tanggal reservasi"></div>
+            </div>
+            <div class="toolbar-group">
+              <span class="toolbar-group-label">Urutkan</span>
+              <div id="resSortTabs" class="filter-tabs" role="tablist" aria-label="Urutkan reservasi"></div>
+            </div>
+          </div>
+
+          <div class="toolbar-group">
+            <span class="toolbar-group-label">Status</span>
+            <div id="resStatusTabs" class="filter-tabs" role="tablist" aria-label="Filter status reservasi"></div>
+          </div>
         </div>
 
-        <div class="table-wrap">
-          <table>
+        <div class="table-wrap res-table-wrap">
+          <table class="res-table">
             <thead>
               <tr>
                 <th>Kode</th>
-                <th>Pelanggan</th>
+                <th>Pelanggan &amp; Catatan</th>
                 <th>Area &amp; Meja</th>
                 <th>Jadwal</th>
-                <th>Tamu</th>
+                <th>Tamu &amp; Paket</th>
                 <th>Status Reservasi</th>
                 <th>Pembayaran Manual</th>
               </tr>
             </thead>
             <tbody id="reservationsBody">
-              <tr><td colspan="7"><div class="empty-state">Memuat daftar reservasi...</div></td></tr>
+              <tr>
+                <td colspan="7"><div class="empty-state">Memuat daftar reservasi...</div></td>
+              </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <section class="section" aria-labelledby="tablesHeading">
+      <!-- Status Meja per Area -->
+      <section class="section" id="tablesSection" aria-labelledby="tablesHeading">
         <div class="section-header">
-          <h2 id="tablesHeading">Status Meja per Area</h2>
-          <p>Ubah status meja langsung saat tamu tiba, selesai, atau meja dalam perbaikan.</p>
+          <div>
+            <h2 id="tablesHeading">Status Meja per Area</h2>
+            <p>Ubah status meja langsung saat tamu tiba, selesai, atau meja dalam perbaikan.</p>
+          </div>
         </div>
 
-        <div id="tableAreaTabs" class="filter-tabs" style="margin-bottom: 14px;" role="tablist" aria-label="Filter area meja"></div>
+        <div id="tableAreaTabs" class="filter-tabs filter-tabs-spaced" role="tablist" aria-label="Filter area meja"></div>
 
         <div id="tablesGrid" class="table-grid">
-          <div class="empty-state">Memuat status meja...</div>
+          <div class="empty-state empty-state-full">Memuat status meja...</div>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      D'Fanara Internal Operations — Terhubung ke SQLite secara langsung
+      D'Fanara Coffee Shop &amp; Resto — Panel Operasional Staf (SQLite)
     </footer>
   </div>
 
@@ -150,6 +177,8 @@
     let cachedReservations = [];
     let cachedTables = [];
     let activeResStatus = "Semua";
+    let activeResDate = "all"; // "all" | "today" | "tomorrow"
+    let activeResSort = "newest"; // "newest" | "schedule"
     let activeTableArea = "Semua Area";
     let noShowToleranceMin = 15;
 
@@ -159,6 +188,37 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function getLocalDateISO(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function isStaffEditingForm() {
+      const active = document.activeElement;
+      if (!active) return false;
+      const inEditable = active.matches("input, select, textarea");
+      const inWorkspace = active.closest("#reservationsBody, #tablesGrid");
+      return Boolean(inEditable && inWorkspace);
+    }
+
+    function updateLastSync(note = "") {
+      const el = document.getElementById("lastSyncText");
+      if (!el) return;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+      el.textContent = note
+        ? `${note} (${timeStr} WIB)`
+        : `Terakhir diperbarui pukul ${timeStr} WIB`;
     }
 
     function showAdminAlert(msg, type) {
@@ -196,9 +256,16 @@
       document.getElementById("pinGate").classList.add("is-hidden");
       document.getElementById("adminApp").classList.remove("is-hidden");
       loadConfig();
-      loadAll();
+      loadAll(false);
       if (!refreshTimer) {
-        refreshTimer = setInterval(loadAll, 15000);
+        // Cegah auto-refresh menimpa ketikan / dropdown yang sedang aktif
+        refreshTimer = setInterval(() => {
+          if (isStaffEditingForm()) {
+            updateLastSync("Auto-refresh ditunda (sedang mengedit)");
+            return;
+          }
+          loadAll(true);
+        }, 15000);
       }
     }
 
@@ -209,7 +276,9 @@
         if (json.ok && json.no_show_tolerance_min) {
           noShowToleranceMin = Number(json.no_show_tolerance_min);
         }
-      } catch (err) {}
+      } catch (err) {
+        // Tetap gunakan default 15 menit jika gagal memuat config
+      }
     }
 
     async function verifyAndEnter(pin) {
@@ -256,6 +325,65 @@
       return "dot-maintenance";
     }
 
+    function renderResDateTabs() {
+      const container = document.getElementById("resDateTabs");
+      const options = [
+        { key: "all", label: "Semua" },
+        { key: "today", label: "Hari Ini" },
+        { key: "tomorrow", label: "Besok" }
+      ];
+      container.innerHTML = options
+        .map(
+          (opt) => `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${opt.key === activeResDate}"
+              class="filter-tab ${opt.key === activeResDate ? "active" : ""}"
+              data-date-filter="${opt.key}"
+            >${opt.label}</button>
+          `
+        )
+        .join("");
+
+      container.querySelectorAll(".filter-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeResDate = btn.dataset.dateFilter;
+          renderResDateTabs();
+          renderReservations();
+        });
+      });
+    }
+
+    function renderResSortTabs() {
+      const container = document.getElementById("resSortTabs");
+      const options = [
+        { key: "newest", label: "Terbaru Masuk" },
+        { key: "schedule", label: "Jadwal Terdekat" }
+      ];
+      container.innerHTML = options
+        .map(
+          (opt) => `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${opt.key === activeResSort}"
+              class="filter-tab ${opt.key === activeResSort ? "active" : ""}"
+              data-sort="${opt.key}"
+            >${opt.label}</button>
+          `
+        )
+        .join("");
+
+      container.querySelectorAll(".filter-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeResSort = btn.dataset.sort;
+          renderResSortTabs();
+          renderReservations();
+        });
+      });
+    }
+
     function renderResStatusTabs() {
       const container = document.getElementById("resStatusTabs");
       const statuses = ["Semua", "Pending", "Dikonfirmasi", "Selesai", "Dibatalkan"];
@@ -286,25 +414,46 @@
       const body = document.getElementById("reservationsBody");
       const countEl = document.getElementById("resCount");
       const keyword = document.getElementById("resSearch").value.trim().toLowerCase();
+      const todayISO = getLocalDateISO(0);
+      const tomorrowISO = getLocalDateISO(1);
 
       const filtered = cachedReservations.filter((r) => {
         const matchStatus = activeResStatus === "Semua" || r.status_reservasi === activeResStatus;
+        const matchDate =
+          activeResDate === "all" ||
+          (activeResDate === "today" && r.tanggal_kunjungan === todayISO) ||
+          (activeResDate === "tomorrow" && r.tanggal_kunjungan === tomorrowISO);
         const matchSearch =
           !keyword ||
-          r.kode_reservasi.toLowerCase().includes(keyword) ||
-          r.nama.toLowerCase().includes(keyword) ||
-          r.no_whatsapp.toLowerCase().includes(keyword);
-        return matchStatus && matchSearch;
+          (r.kode_reservasi || "").toLowerCase().includes(keyword) ||
+          (r.nama || "").toLowerCase().includes(keyword) ||
+          (r.no_whatsapp || "").toLowerCase().includes(keyword) ||
+          (r.paket_pilihan || "").toLowerCase().includes(keyword);
+        return matchStatus && matchDate && matchSearch;
       });
 
-      countEl.textContent = `${filtered.length} dari ${cachedReservations.length} reservasi ditampilkan`;
+      const sorted = [...filtered].sort((a, b) => {
+        if (activeResSort === "schedule") {
+          const dtA = `${a.tanggal_kunjungan || ""} ${a.jam_kehadiran || ""}`;
+          const dtB = `${b.tanggal_kunjungan || ""} ${b.jam_kehadiran || ""}`;
+          return dtA.localeCompare(dtB);
+        }
+        return String(b.created_at || b.kode_reservasi || "").localeCompare(
+          String(a.created_at || a.kode_reservasi || "")
+        );
+      });
 
-      if (!filtered.length) {
-        body.innerHTML = '<tr><td colspan="7"><div class="empty-state">Belum ada reservasi yang sesuai filter ini.</div></td></tr>';
+      countEl.textContent = `${sorted.length} dari ${cachedReservations.length} reservasi ditampilkan`;
+
+      if (!sorted.length) {
+        const msg = cachedReservations.length
+          ? "Tidak ada reservasi yang cocok dengan filter atau kata kunci ini."
+          : "Belum ada reservasi masuk di database.";
+        body.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty-state">${msg}</div></td></tr>`;
         return;
       }
 
-      body.innerHTML = filtered
+      body.innerHTML = sorted
         .map((r) => {
           const waText = encodeURIComponent(
             `Halo Kak ${r.nama}, admin D'Fanara ingin mengonfirmasi reservasi ${r.kode_reservasi} (${r.tanggal_kunjungan} jam ${r.jam_kehadiran} WIB, ${r.nomor_meja}).`
@@ -313,31 +462,53 @@
           const lateBadge = isReservationLate(r)
             ? `<div class="badge-late">Lewat ${noShowToleranceMin}+ menit</div>`
             : "";
+          const noteBlock = r.catatan
+            ? `<div class="res-note">Catatan: ${escapeHtml(r.catatan)}</div>`
+            : "";
+          const paketText = (r.paket_pilihan || "").trim();
+          const paketBadge =
+            paketText && paketText !== "-"
+              ? `<div class="res-paket-tag">${escapeHtml(paketText)}</div>`
+              : "";
           const payStatus = r.status_pembayaran || "Belum Bayar";
           const payNote = r.catatan_pembayaran || "";
 
           return `
             <tr>
-              <td>
+              <td data-label="Kode">
                 <strong>${escapeHtml(r.kode_reservasi)}</strong>
                 ${lateBadge}
               </td>
-              <td>
-                <div>${escapeHtml(r.nama)}</div>
+              <td data-label="Pelanggan">
+                <div class="res-customer-name">${escapeHtml(r.nama)}</div>
                 <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="wa-inline-link">Chat WA: ${escapeHtml(r.no_whatsapp)}</a>
+                ${noteBlock}
               </td>
-              <td>${escapeHtml(r.level_area)}<br /><small>${escapeHtml(r.nomor_meja)}</small></td>
-              <td>${escapeHtml(r.tanggal_kunjungan)}<br /><small>${escapeHtml(r.jam_kehadiran)} WIB</small></td>
-              <td>${r.jumlah_tamu} org</td>
-              <td>
-                <select data-code="${escapeHtml(r.kode_reservasi)}" class="status-select res-status-select" aria-label="Status reservasi ${escapeHtml(r.kode_reservasi)}">
+              <td data-label="Area & Meja">${escapeHtml(r.level_area)}<br /><small>${escapeHtml(r.nomor_meja)}</small></td>
+              <td data-label="Jadwal">${escapeHtml(r.tanggal_kunjungan)}<br /><small>${escapeHtml(r.jam_kehadiran)} WIB</small></td>
+              <td data-label="Tamu & Paket">
+                <strong>${r.jumlah_tamu} org</strong>
+                ${paketBadge}
+              </td>
+              <td data-label="Status Reservasi">
+                <select
+                  data-code="${escapeHtml(r.kode_reservasi)}"
+                  data-prev="${escapeHtml(r.status_reservasi)}"
+                  class="status-select res-status-select"
+                  aria-label="Status reservasi ${escapeHtml(r.kode_reservasi)}"
+                >
                   ${["Pending", "Dikonfirmasi", "Selesai", "Dibatalkan"]
                     .map((st) => `<option value="${st}" ${r.status_reservasi === st ? "selected" : ""}>${st}</option>`)
                     .join("")}
                 </select>
               </td>
-              <td>
-                <select data-pay-code="${escapeHtml(r.kode_reservasi)}" class="status-select pay-status-select" aria-label="Status pembayaran ${escapeHtml(r.kode_reservasi)}">
+              <td data-label="Pembayaran">
+                <select
+                  data-pay-code="${escapeHtml(r.kode_reservasi)}"
+                  data-prev="${escapeHtml(payStatus)}"
+                  class="status-select pay-status-select"
+                  aria-label="Status pembayaran ${escapeHtml(r.kode_reservasi)}"
+                >
                   ${["Belum Bayar", "DP", "Lunas"]
                     .map((st) => `<option value="${st}" ${payStatus === st ? "selected" : ""}>${st}</option>`)
                     .join("")}
@@ -345,6 +516,7 @@
                 <input
                   type="text"
                   data-pay-note="${escapeHtml(r.kode_reservasi)}"
+                  data-orig="${escapeHtml(payNote)}"
                   class="pay-note-input"
                   value="${escapeHtml(payNote)}"
                   placeholder="Catatan bayar (opsional)"
@@ -357,8 +529,11 @@
 
       document.querySelectorAll(".res-status-select").forEach((sel) => {
         sel.addEventListener("change", async (e) => {
-          const code = e.target.dataset.code;
-          const status_reservasi = e.target.value;
+          const selectEl = e.target;
+          const code = selectEl.dataset.code;
+          const prevVal = selectEl.dataset.prev;
+          const status_reservasi = selectEl.value;
+          selectEl.disabled = true;
           try {
             const r = await adminFetch(`/api/reservations/${encodeURIComponent(code)}/status`, {
               method: "PATCH",
@@ -368,29 +543,48 @@
             const resJson = await r.json();
             if (r.ok && resJson.ok) {
               showAdminAlert(`Status ${code} diubah ke ${status_reservasi}.`, "success");
-              loadReservations();
+              selectEl.blur();
+              await loadReservations();
             } else {
+              selectEl.value = prevVal;
               showAdminAlert(resJson.message || "Gagal memperbarui status.", "error");
             }
           } catch (err) {
+            selectEl.value = prevVal;
             if (err.message !== "Unauthorized") showAdminAlert("Gagal terhubung ke server.", "error");
+          } finally {
+            selectEl.disabled = false;
           }
         });
       });
 
       document.querySelectorAll(".pay-status-select").forEach((sel) => {
         sel.addEventListener("change", async (e) => {
-          const code = e.target.dataset.payCode;
-          const noteInput = document.querySelector(`[data-pay-note="${code}"]`);
-          await savePaymentUpdate(code, e.target.value, noteInput ? noteInput.value : "");
+          const selectEl = e.target;
+          const code = selectEl.dataset.payCode;
+          const prevVal = selectEl.dataset.prev;
+          const noteInput = document.querySelector(`[data-pay-note="${CSS.escape(code)}"]`);
+          selectEl.disabled = true;
+          const ok = await savePaymentUpdate(code, selectEl.value, noteInput ? noteInput.value.trim() : "");
+          if (ok) {
+            selectEl.dataset.prev = selectEl.value;
+            if (noteInput) noteInput.dataset.orig = noteInput.value.trim();
+          } else {
+            selectEl.value = prevVal;
+          }
+          selectEl.disabled = false;
         });
       });
 
       document.querySelectorAll(".pay-note-input").forEach((input) => {
         input.addEventListener("blur", async (e) => {
-          const code = e.target.dataset.payNote;
-          const sel = document.querySelector(`[data-pay-code="${code}"]`);
-          await savePaymentUpdate(code, sel ? sel.value : "Belum Bayar", e.target.value);
+          const inputEl = e.target;
+          const currentNote = inputEl.value.trim();
+          if (currentNote === (inputEl.dataset.orig || "")) return;
+          const code = inputEl.dataset.payNote;
+          const sel = document.querySelector(`[data-pay-code="${CSS.escape(code)}"]`);
+          const ok = await savePaymentUpdate(code, sel ? sel.value : "Belum Bayar", currentNote);
+          if (ok) inputEl.dataset.orig = currentNote;
         });
       });
     }
@@ -405,21 +599,24 @@
         const resJson = await r.json();
         if (r.ok && resJson.ok) {
           showAdminAlert(`Pembayaran ${code} diperbarui (${status_pembayaran}).`, "success");
-        } else {
-          showAdminAlert(resJson.message || "Gagal memperbarui pembayaran.", "error");
+          return true;
         }
+        showAdminAlert(resJson.message || "Gagal memperbarui pembayaran.", "error");
+        return false;
       } catch (err) {
         if (err.message !== "Unauthorized") showAdminAlert("Gagal terhubung ke server.", "error");
+        return false;
       }
     }
 
     function updateReservationStats() {
-      const total = cachedReservations.length;
+      const todayISO = getLocalDateISO(0);
       const pending = cachedReservations.filter((r) => r.status_reservasi === "Pending").length;
       const confirmed = cachedReservations.filter((r) => r.status_reservasi === "Dikonfirmasi").length;
-      document.getElementById("statTotalRes").textContent = total;
+      const todayCount = cachedReservations.filter((r) => r.tanggal_kunjungan === todayISO).length;
       document.getElementById("statPendingRes").textContent = pending;
       document.getElementById("statConfirmedRes").textContent = confirmed;
+      document.getElementById("statTodayRes").textContent = todayCount;
     }
 
     async function loadReservations() {
@@ -432,7 +629,18 @@
         renderReservations();
       } catch (e) {
         if (e.message !== "Unauthorized") {
-          body.innerHTML = '<tr><td colspan="7"><div class="empty-state">Gagal mengambil data dari server.</div></td></tr>';
+          body.innerHTML = `
+            <tr class="empty-row">
+              <td colspan="7">
+                <div class="empty-state">
+                  Gagal mengambil data reservasi dari server. Pastikan backend aktif lalu coba lagi.
+                  <div class="empty-state-action">
+                    <button type="button" class="btn btn-secondary" onclick="loadReservations()">Coba Lagi</button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          `;
         }
       }
     }
@@ -473,7 +681,7 @@
       );
 
       if (!filtered.length) {
-        grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Data meja belum tersedia untuk area ini.</div>';
+        grid.innerHTML = '<div class="empty-state empty-state-full">Data meja belum tersedia untuk area ini.</div>';
         return;
       }
 
@@ -482,12 +690,19 @@
           <div class="table-tile">
             <div class="table-tile-head">
               <strong>${escapeHtml(t.nomor_meja)}</strong>
-              <span class="status-text"><span class="status-dot ${getDotClass(t.status_kondisi)}" aria-hidden="true"></span>${escapeHtml(t.status_kondisi)}</span>
+              <span class="status-text">
+                <span class="status-dot ${getDotClass(t.status_kondisi)}" aria-hidden="true"></span>${escapeHtml(t.status_kondisi)}
+              </span>
             </div>
             <div class="table-tile-meta">
               ${escapeHtml(t.level_area)} — Maks. ${t.kapasitas_maksimal} orang
             </div>
-            <select data-table="${escapeHtml(t.nomor_meja)}" class="status-select status-select-full table-status-select" aria-label="Status meja ${escapeHtml(t.nomor_meja)}">
+            <select
+              data-table="${escapeHtml(t.nomor_meja)}"
+              data-prev="${escapeHtml(t.status_kondisi)}"
+              class="status-select status-select-full table-status-select"
+              aria-label="Status meja ${escapeHtml(t.nomor_meja)}"
+            >
               ${["Tersedia", "Dipesan", "Terisi", "Perbaikan"]
                 .map((st) => `<option value="${st}" ${t.status_kondisi === st ? "selected" : ""}>${st}</option>`)
                 .join("")}
@@ -498,8 +713,11 @@
 
       document.querySelectorAll(".table-status-select").forEach((sel) => {
         sel.addEventListener("change", async (e) => {
-          const nomorMeja = e.target.dataset.table;
-          const status_kondisi = e.target.value;
+          const selectEl = e.target;
+          const nomorMeja = selectEl.dataset.table;
+          const prevVal = selectEl.dataset.prev;
+          const status_kondisi = selectEl.value;
+          selectEl.disabled = true;
           try {
             const r = await adminFetch(`/api/tables/${encodeURIComponent(nomorMeja)}/status`, {
               method: "PATCH",
@@ -509,12 +727,17 @@
             const resJson = await r.json();
             if (r.ok && resJson.ok) {
               showAdminAlert(`Status meja ${nomorMeja} diubah ke ${status_kondisi}.`, "success");
-              loadTables();
+              selectEl.blur();
+              await loadTables();
             } else {
+              selectEl.value = prevVal;
               showAdminAlert(resJson.message || "Gagal memperbarui status meja.", "error");
             }
           } catch (err) {
+            selectEl.value = prevVal;
             if (err.message !== "Unauthorized") showAdminAlert("Gagal terhubung ke server.", "error");
+          } finally {
+            selectEl.disabled = false;
           }
         });
       });
@@ -530,15 +753,42 @@
         renderTables();
       } catch (e) {
         if (e.message !== "Unauthorized") {
-          grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Gagal mengambil data meja.</div>';
+          grid.innerHTML = `
+            <div class="empty-state empty-state-full">
+              Gagal mengambil data meja dari server. Pastikan backend aktif lalu coba lagi.
+              <div class="empty-state-action">
+                <button type="button" class="btn btn-secondary" onclick="loadTables()">Coba Lagi</button>
+              </div>
+            </div>
+          `;
         }
       }
     }
 
-    function loadAll() {
-      loadReservations();
-      loadTables();
+    async function loadAll(isAuto = false) {
+      if (isAuto && isStaffEditingForm()) return;
+      await Promise.all([loadReservations(), loadTables()]);
+      updateLastSync();
     }
+
+    // Filter cepat dari strip ringkasan
+    document.querySelectorAll("[data-quick-status]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeResStatus = btn.dataset.quickStatus;
+        renderResStatusTabs();
+        renderReservations();
+        document.getElementById("resHeading").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    document.querySelectorAll("[data-quick-date]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeResDate = btn.dataset.quickDate;
+        renderResDateTabs();
+        renderReservations();
+        document.getElementById("resHeading").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
 
     document.getElementById("pinForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -557,13 +807,15 @@
       }
     });
 
-    document.getElementById("refreshBtn").addEventListener("click", loadAll);
+    document.getElementById("refreshBtn").addEventListener("click", () => loadAll(false));
     document.getElementById("resSearch").addEventListener("input", renderReservations);
     document.getElementById("logoutBtn").addEventListener("click", () => {
       sessionStorage.removeItem("dfanara_admin_pin");
       showPinGate();
     });
 
+    renderResDateTabs();
+    renderResSortTabs();
     renderResStatusTabs();
 
     if (getAdminPin()) {

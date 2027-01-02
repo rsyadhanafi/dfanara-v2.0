@@ -42,7 +42,7 @@ const Menu_Groups = {
   "Soft Drink & Mocktails": "Beverages",
   "Smoothies, Juice & Float": "Beverages",
   "Air Mineral & Es Kristal": "Beverages"
-}
+};
 
 const Package_Categories = [
   "Meeting Room",
@@ -257,27 +257,6 @@ function setupSectionTabs() {
       const nextSection = btn.dataset.section;
       if (state.section === nextSection) return;
       state.section = nextSection;
-      state.category = "Semua";
-
-      buttons.forEach((b) => {
-        const isActive = b.dataset.section === state.section;
-        b.classList.toggle("active", isActive);
-        b.setAttribute("aria-selected", String(isActive));
-      });
-
-      renderCategories();
-      renderMenu();
-    });
-  });
-}
-
-function setupSectionTabs() {
-  const buttons = document.querySelectorAll(".section-switch-btn");
-  buttons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const nextSection = btn.dataset.section;
-      if (state.section === nextSection) return;
-      state.section = nextSection;
       state.category = "";
 
       buttons.forEach((b) => {
@@ -379,8 +358,11 @@ function renderMenu() {
     const groupItems = filtered.filter((item) => getDisplayGroup(item.kategori) === group);
     const cards = groupItems.map((item) => {
       const hasAllergen = Array.isArray(item.alergen) && item.alergen.length > 0;
-      const allergenMarkup = hasAllergen
-        ? item.alergen.map((code) => `<kbd class="allergen-chip">${escapeHtml(code)}</kbd>`).join("")
+      const allergenInline = hasAllergen
+        ? item.alergen.map((code) => `<span class="allergen-inline">(${escapeHtml(code)})</span>`).join(" ")
+        : "";
+      const allergenFallback = hasAllergen
+        ? ""
         : '<span class="allergen-note-inline">&middot; Konfirmasi alergen ke staf</span>';
       const descMarkup = item.deskripsi
         ? `<p class="menu-item-desc">${escapeHtml(item.deskripsi)}</p>`
@@ -394,7 +376,7 @@ function renderMenu() {
         <article class="menu-item">
           <div class="menu-item-head">
             <div class="menu-item-title-wrap">
-              <h4>${escapeHtml(item.nama)}</h4>
+              <h4>${escapeHtml(item.nama)}${allergenInline ? ` ${allergenInline}` : ""}</h4>
             </div>
             <strong class="menu-item-price">${rupiah(item.harga)}${item.satuan ? ` / ${escapeHtml(item.satuan)}` : ""}</strong>
           </div>
@@ -402,7 +384,7 @@ function renderMenu() {
           <div class="menu-item-foot">
             <div class="menu-row-meta">
               ${subLabel}
-              ${allergenMarkup}
+              ${allergenFallback}
             </div>
             <button type="button" class="btn-pick" data-pick-menu="${escapeHtml(item.nama)}">Pilih</button>
           </div>
@@ -898,7 +880,6 @@ function setupHeroCrossfade() {
   const slides = Array.from(document.querySelectorAll(".hero-bg"));
   if (slides.length <= 1) return;
 
-  // Hormati preferensi aksesibilitas jika user mematikan animasi
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const INTERVAL_MS = 6000;
