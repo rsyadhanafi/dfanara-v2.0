@@ -260,6 +260,16 @@
                 </div>
               </div>
               <p class="allergen-note">Sebelum memesan atau melakukan reservasi, mohon informasikan kepada staf kami jika Anda memiliki alergi makanan atau kebutuhan diet khusus.</p>
+              <a
+                href="/images/menu/Buku%20Menu.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-pdf-menu"
+              >
+                Lihat Buku Menu (PDF)
+              </a>
+            </div>
+          </div>
             </div>
           </div>
         </div>
@@ -464,5 +474,32 @@
   </div>
 
   <script src="app.js" defer></script>
+  <div class="menu-photo-modal" id="menuPhotoModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="menuPhotoTitle">
+  <div class="modal-backdrop" data-close-menu-photo></div>
+  <div class="menu-photo-panel">
+    <button type="button" class="modal-close" data-close-menu-photo aria-label="Tutup foto menu">&times;</button>
+    <div class="menu-photo-frame">
+      <img id="menuPhotoImg" src="" alt="" />
+      <div class="menu-photo-empty" id="menuPhotoEmpty" hidden>
+        Foto menu belum tersedia
+      </div>
+    </div>
+    <div class="menu-photo-body">
+      <div class="menu-photo-head">
+        <h3 id="menuPhotoTitle"></h3>
+        <strong id="menuPhotoPrice"></strong>
+      </div>
+      <p class="menu-photo-desc" id="menuPhotoDesc" hidden></p>
+      <p class="menu-photo-meta" id="menuPhotoMeta"></p>
+      <button type="button" class="btn btn-primary btn-full" id="menuPhotoPickBtn">Pilih Menu Ini</button>
+    </div>
+  </div>
+</div>
+<div class="menu-hover-preview" id="menuHoverPreview" aria-hidden="true">
+  <div class="menu-hover-frame">
+    <img id="menuHoverImg" src="" alt="" />
+  </div>
+  <span class="menu-hover-caption" id="menuHoverCaption"></span>
+</div>
 </body>
 </html>

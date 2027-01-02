@@ -338,6 +338,46 @@ function renderCategories() {
   });
 }
 
+function showHoverPreview(item, event) {
+  const box = document.getElementById("menuHoverPreview");
+  const img = document.getElementById("menuHoverImg");
+  const caption = document.getElementById("menuHoverCaption");
+  if (!box || !img) return;
+
+  caption.textContent = item.nama;
+  img.onerror = () => box.classList.remove("show");
+  img.onload = () => {
+    box.classList.add("show");
+    box.setAttribute("aria-hidden", "false");
+  };
+  img.alt = item.nama;
+  img.src = item.gambar_url || `/images/menu/${item.id}.webp`;
+  moveHoverPreview(event);
+}
+
+function moveHoverPreview(event) {
+  const box = document.getElementById("menuHoverPreview");
+  if (!box) return;
+  const offset = 18;
+  const boxW = box.offsetWidth || 210;
+  const boxH = box.offsetHeight || 240;
+
+  let x = event.clientX + offset;
+  let y = event.clientY + offset;
+  if (x + boxW > window.innerWidth - 12) x = event.clientX - boxW - offset;
+  if (y + boxH > window.innerHeight - 12) y = event.clientY - boxH - offset;
+
+  box.style.left = `${x}px`;
+  box.style.top = `${y}px`;
+}
+
+function hideHoverPreview() {
+  const box = document.getElementById("menuHoverPreview");
+  if (!box) return;
+  box.classList.remove("show");
+  box.setAttribute("aria-hidden", "true");
+}
+
 function renderMenu() {
   const keyword = document.getElementById("menuSearch").value.trim().toLowerCase();
   const filtered = state.menu.filter((item) => {
@@ -376,7 +416,9 @@ function renderMenu() {
         <article class="menu-item">
           <div class="menu-item-head">
             <div class="menu-item-title-wrap">
-              <h4>${escapeHtml(item.nama)}${allergenInline ? ` ${allergenInline}` : ""}</h4>
+              <h4 class="menu-item-name" data-preview-id="${escapeHtml(item.id)}">
+                ${escapeHtml(item.nama)}${allergenInline ? ` ${allergenInline}` : ""}
+              </h4>
             </div>
             <strong class="menu-item-price">${rupiah(item.harga)}${item.satuan ? ` / ${escapeHtml(item.satuan)}` : ""}</strong>
           </div>
@@ -400,8 +442,13 @@ function renderMenu() {
     `;
   }).join("");
 
-  list.querySelectorAll("[data-pick-menu]").forEach((btn) => {
-    btn.addEventListener("click", () => openReservation("", btn.dataset.pickMenu));
+  list.querySelectorAll("[data-preview-id]").forEach((el) => {
+    el.addEventListener("mouseenter", (e) => {
+      const item = state.menu.find((m) => m.id === el.dataset.previewId);
+      if (item) showHoverPreview(item, e);
+    });
+    el.addEventListener("mousemove", moveHoverPreview);
+    el.addEventListener("mouseleave", hideHoverPreview);
   });
 }
 
@@ -409,6 +456,68 @@ const MONTH_NAMES_ID = [
   "Januari", "Februari", "Maret", "April", "Mei", "Juni",
   "Juli", "Agustus", "September", "Oktober", "November", "Desember"
 ];
+
+
+
+function setupMenuPhotoModal() {
+  document.querySelectorAll("[data-close-menu-photo]").forEach((btn) => {
+    btn.addEventListener("click", closeMenuPhoto);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeMenuPhoto();
+  });
+}
+
+function openMenuPhoto(item) {
+  const modal = document.getElementById("menuPhotoModal");
+  const img = document.getElementById("menuPhotoImg");
+  const empty = document.getElementById("menuPhotoEmpty");
+  const desc = document.getElementById("menuPhotoDesc");
+  const meta = document.getElementById("menuPhotoMeta");
+  const pickBtn = document.getElementById("menuPhotoPickBtn");
+
+  document.getElementById("menuPhotoTitle").textContent = item.nama;
+  document.getElementById("menuPhotoPrice").textContent =
+    `${rupiah(item.harga)}${item.satuan ? ` / ${item.satuan}` : ""}`;
+
+  if (item.deskripsi) {
+    desc.textContent = item.deskripsi;
+    desc.hidden = false;
+  } else {
+    desc.hidden = true;
+  }
+
+  const hasAllergen = Array.isArray(item.alergen) && item.alergen.length > 0;
+  meta.textContent = hasAllergen
+    ? `Alergen / Diet: ${item.alergen.map((c) => `(${c})`).join(" ")}`
+    : "Konfirmasi alergen ke staf";
+
+  img.hidden = false;
+  empty.hidden = true;
+  img.onerror = () => {
+    img.hidden = true;
+    empty.hidden = false;
+  };
+  img.alt = item.nama;
+  img.src = item.gambar_url || `/images/menu/${item.id}.webp`;
+
+  pickBtn.onclick = () => {
+    closeMenuPhoto();
+    openReservation("", item.nama);
+  };
+
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+}
+
+function closeMenuPhoto() {
+  const modal = document.getElementById("menuPhotoModal");
+  if (!modal) return;
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("modal-open");
+}
 
 function renderCalendar() {
   const monthLabel = document.getElementById("calMonthLabel");
@@ -936,6 +1045,7 @@ async function initialize() {
   setupAllergenDrawer();
   setupSectionTabs();
   setupReservationModal();
+  setupMenuPhotoModal();
   await loadConfig();
   await loadMenu();
 }
