@@ -27,8 +27,6 @@ Platform reservasi meja digital, katalog menu interaktif, dan dashboard operasio
 
 ## Tangkapan Layar Antarmuka (UI)
 
-> Simpan file gambar di folder `docs/screenshots/` (atau sesuaikan path di bawah).
-
 ### 1. Web Pelanggan
 **Hero / Landing Page**  
 ![Hero Landing Page](docs/screenshots/hero-landing.png)
